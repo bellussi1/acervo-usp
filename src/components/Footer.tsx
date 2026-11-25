@@ -62,10 +62,10 @@ export function Footer() {
           >
             <img
               className="promo-img"
-              src="./promo-atlas.png"
+              src="./promo-atlas.webp"
               alt="ATLAS - Enciclopédia de história, política, economia e sociedade"
-              width={1200}
-              height={630}
+              width={800}
+              height={420}
               loading="lazy"
             />
             <div className="promo-body">
@@ -91,10 +91,10 @@ export function Footer() {
           >
             <img
               className="promo-img"
-              src="./promo-portfolio.png"
+              src="./promo-portfolio.webp"
               alt="Enzo Bellussi - Portfólio de engenharia front-end"
-              width={1200}
-              height={630}
+              width={800}
+              height={420}
               loading="lazy"
             />
             <div className="promo-body">

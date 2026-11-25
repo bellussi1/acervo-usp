@@ -1,7 +1,7 @@
 import type { Book, FilterState, RawCatalog, SortKey } from '../types';
-import { coreTitle, norm } from './format';
-
-const PT_COLLATOR = new Intl.Collator('pt');
+import { norm } from './format';
+import { buildCatalogData, compareTitle, PT_COLLATOR, type CatalogWorkerPayload } from './catalogBuilder';
+import type { WorkerResponse } from './catalog.worker';
 
 export interface CatalogIndex {
   books: Book[];
@@ -14,92 +14,84 @@ export interface CatalogIndex {
   publisherCount: number;
 }
 
-export async function loadCatalog(): Promise<CatalogIndex> {
-  const res = await fetch('./data.json');
+function hydrateIndex(payload: CatalogWorkerPayload): CatalogIndex {
+  const byId = new Map<string, Book>();
+  const indexById = new Map<string, number>();
+  for (let i = 0; i < payload.books.length; i++) {
+    const book = payload.books[i];
+    if (!byId.has(book.id)) {
+      byId.set(book.id, book);
+      indexById.set(book.id, i);
+    }
+  }
+  return {
+    books: payload.books,
+    sortedByTitle: payload.sortedByTitle,
+    byId,
+    indexById,
+    editionsByTitle: new Map(payload.editionsEntries),
+    genres: payload.genres,
+    publishers: payload.publishers,
+    publisherCount: payload.publisherCount,
+  };
+}
+
+function loadViaWorker(url: string): Promise<CatalogWorkerPayload> {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker(new URL('./catalog.worker.ts', import.meta.url), { type: 'module' });
+    worker.onmessage = (event: MessageEvent<WorkerResponse>) => {
+      worker.terminate();
+      if (event.data.ok) resolve(event.data.payload);
+      else reject(new Error(event.data.error));
+    };
+    worker.onerror = (err) => {
+      worker.terminate();
+      reject(err instanceof ErrorEvent ? new Error(err.message) : new Error('Worker failed'));
+    };
+    worker.postMessage({ url });
+  });
+}
+
+async function loadInline(url: string): Promise<CatalogWorkerPayload> {
+  const res = await fetch(url);
   if (!res.ok) {
     throw new Error(`HTTP ${res.status}`);
   }
   const raw: RawCatalog = await res.json();
+  return buildCatalogData(raw);
+}
 
-  const byId = new Map<string, Book>();
-  const indexById = new Map<string, number>();
-  const editionsByTitle = new Map<string, Book[]>();
-  const genreCounts: Record<string, number> = {};
-  const pubCounts: Record<string, number> = {};
-
-  const books: Book[] = raw.rows.map((r, i) => {
-    const id = r[0] || `t${i}`;
-    const core = coreTitle(r[1]);
-    const book: Book = {
-      id,
-      isbn: r[0],
-      t: r[1],
-      a: r[2],
-      e: r[3],
-      selo: r[4] || '',
-      c: r[5],
-      p: r[6],
-      g: r[7],
-      sub: r[8] || '',
-      k: norm([r[1], r[2], r[0], r[3], r[4], r[8]].join(' ')),
-      nt: norm(r[1]).replace(/^[^a-z0-9]+/, ''),
-      na: norm(r[2]),
-      ne: norm(r[3]),
-      off: r[5] && r[6] != null ? 1 - r[6] / r[5] : -1,
-      core,
-      img: r[9] || undefined,
-    };
-    if (!byId.has(id)) {
-      byId.set(id, book);
-      indexById.set(id, i);
+/** Yield one frame before loading the 5MB catalog so the LCP banner paints first. */
+function nextPaint(): Promise<void> {
+  return new Promise((resolve) => {
+    if (typeof window !== 'undefined' && typeof window.requestAnimationFrame === 'function') {
+      window.requestAnimationFrame(() => window.setTimeout(resolve, 0));
+    } else {
+      setTimeout(resolve, 0);
     }
-    if (core) {
-      const list = editionsByTitle.get(core);
-      if (list) list.push(book);
-      else editionsByTitle.set(core, [book]);
-    }
-    genreCounts[book.g] = (genreCounts[book.g] || 0) + 1;
-    pubCounts[book.e] = (pubCounts[book.e] || 0) + 1;
-    return book;
   });
+}
 
-  for (const list of editionsByTitle.values()) {
-    if (list.length > 1) {
-      list.sort(
-        (a, b) =>
-          Number(a.p == null) - Number(b.p == null) ||
-          (a.p ?? 0) - (b.p ?? 0) ||
-          PT_COLLATOR.compare(a.ne, b.ne),
-      );
+export async function loadCatalog(): Promise<CatalogIndex> {
+  await nextPaint();
+  const dataUrl =
+    typeof window !== 'undefined' ? new URL('./data.json', window.location.href).href : './data.json';
+
+  if (typeof Worker !== 'undefined') {
+    try {
+      const payload = await loadViaWorker(dataUrl);
+      return hydrateIndex(payload);
+    } catch {
+      // Fallback to inline load if worker initialization fails
     }
   }
-
-  const genres = Object.entries(genreCounts).sort((a, b) =>
-    a[0] === 'Sem classificação'
-      ? 1
-      : b[0] === 'Sem classificação'
-        ? -1
-        : PT_COLLATOR.compare(a[0], b[0]),
-  );
-  const publishers = Object.entries(pubCounts).sort((a, b) => PT_COLLATOR.compare(a[0], b[0]));
-  const sortedByTitle = [...books].sort(COMPARATORS.titulo);
-
-  return {
-    books,
-    sortedByTitle,
-    byId,
-    indexById,
-    editionsByTitle,
-    genres,
-    publishers,
-    publisherCount: publishers.length,
-  };
+  return hydrateIndex(await loadInline(dataUrl));
 }
 
 const COMPARATORS: Record<SortKey, (a: Book, b: Book) => number> = {
-  titulo: (a, b) => PT_COLLATOR.compare(a.nt, b.nt),
-  autor: (a, b) => Number(!a.na) - Number(!b.na) || PT_COLLATOR.compare(a.na, b.na) || PT_COLLATOR.compare(a.nt, b.nt),
-  editora: (a, b) => PT_COLLATOR.compare(a.ne, b.ne) || PT_COLLATOR.compare(a.nt, b.nt),
+  titulo: compareTitle,
+  autor: (a, b) => Number(!a.na) - Number(!b.na) || PT_COLLATOR.compare(a.na, b.na) || compareTitle(a, b),
+  editora: (a, b) => PT_COLLATOR.compare(a.ne, b.ne) || compareTitle(a, b),
   preco: (a, b) => Number(a.p == null) - Number(b.p == null) || (a.p ?? 0) - (b.p ?? 0),
   'preco-d': (a, b) => Number(a.p == null) - Number(b.p == null) || (b.p ?? 0) - (a.p ?? 0),
   desc: (a, b) => b.off - a.off,

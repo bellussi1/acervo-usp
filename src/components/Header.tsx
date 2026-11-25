@@ -18,15 +18,22 @@ export function Header({ bookCount, publisherCount, loaded, query, onQueryChange
     <header className="site-header">
       <div className="wrap">
         <div className="top">
-          <img
-            className="banner"
-            src="./banner-28-festa.jpg"
-            alt="28ª Festa do Livro da USP, 25 a 29 de novembro de 2026"
-            width={1024}
-            height={219}
-            fetchPriority="high"
-            decoding="async"
-          />
+          <picture>
+            <source
+              type="image/webp"
+              srcSet="./banner-28-festa-640.webp 640w, ./banner-28-festa.webp 1024w"
+              sizes="(max-width: 640px) 100vw, 1024px"
+            />
+            <img
+              className="banner"
+              src="./banner-28-festa.webp"
+              alt="28ª Festa do Livro da USP, 25 a 29 de novembro de 2026"
+              width={1024}
+              height={219}
+              fetchPriority="high"
+              decoding="sync"
+            />
+          </picture>
           <h1>Catálogo da 28ª Festa do Livro da USP</h1>
           <p id="lead">{lead}</p>
           <p className="byline">
