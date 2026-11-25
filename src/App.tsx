@@ -123,6 +123,31 @@ export function App() {
   }, [queryInput]);
 
   useEffect(() => {
+    if (!catalog) return;
+    const params = new URLSearchParams(window.location.search);
+    const q = filters.q.trim();
+    if (q) params.set('q', q);
+    else params.delete('q');
+
+    if (filters.eds.size > 0) {
+      const slug = (s: string) =>
+        norm(s)
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-+|-+$/g, '');
+      params.set('editora', Array.from(filters.eds).map(slug).join(','));
+    } else {
+      params.delete('editora');
+    }
+
+    const qs = params.toString();
+    const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+    const curUrl = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextUrl !== curUrl) {
+      window.history.replaceState(null, '', nextUrl);
+    }
+  }, [catalog, filters.q, filters.eds]);
+
+  useEffect(() => {
     const onScroll = () => setShowTop(window.scrollY > 700);
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
