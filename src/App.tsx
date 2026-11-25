@@ -2,6 +2,7 @@ import { Fragment, startTransition, useCallback, useEffect, useMemo, useRef, use
 import type { Book, FilterState, GroupKey, SortKey, ViewMode } from './types';
 import { filterAndSortBooks, loadCatalog, type CatalogIndex } from './lib/catalog';
 import { copyWishlistLink, copyWishlistText, exportWishlistPdf } from './lib/export';
+import { trackEvent, trackVisit } from './lib/analytics';
 import { brl, norm, plural } from './lib/format';
 import { useWishlist } from './hooks/useWishlist';
 import { Header } from './components/Header';
@@ -85,6 +86,21 @@ export function App() {
   const [toastVisible, setToastVisible] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
   const toastTimer = useRef<number | null>(null);
+  const lastTrackedQuery = useRef('');
+
+  useEffect(() => {
+    trackVisit();
+  }, []);
+
+  useEffect(() => {
+    const q = filters.q.trim();
+    if (q.length < 2 || q === lastTrackedQuery.current) return;
+    const timer = window.setTimeout(() => {
+      lastTrackedQuery.current = q;
+      trackEvent('search', q);
+    }, 1500);
+    return () => window.clearTimeout(timer);
+  }, [filters.q]);
 
   const notify = useCallback((msg: string) => {
     setToastMsg(msg);
@@ -245,6 +261,9 @@ export function App() {
   };
 
   const cyclePublisher = (ed: string) => {
+    if (!filters.eds.has(ed) && !filters.exEds.has(ed)) {
+      trackEvent('publisher', ed);
+    }
     startTransition(() => {
       setFilters((prev) => {
         const [eds, exEds] = cycleFacet(prev.eds, prev.exEds, ed);
@@ -498,6 +517,7 @@ export function App() {
           setPage(1);
         }}
         onFilterPublisher={(publisher) => {
+          trackEvent('publisher', publisher);
           setActiveBookId(null);
           setQueryInput('');
           setFilters({
@@ -528,11 +548,13 @@ export function App() {
         onCopyText={async () => {
           if (!wish.size) return;
           const ok = await copyWishlistText(wish, got, totals);
+          if (ok) trackEvent('copy_text', '', wish.size);
           notify(ok ? 'Lista copiada' : 'Não deu para copiar');
         }}
         onCopyLink={async () => {
           if (!wish.size) return;
           const ok = await copyWishlistLink(wish, catalog?.indexById);
+          if (ok) trackEvent('share_link', '', wish.size);
           notify(ok ? 'Link da lista copiado' : 'Não deu para copiar o link');
         }}
         onExportPdf={async () => {
@@ -544,6 +566,7 @@ export function App() {
           setExportingPdf(true);
           try {
             const ok = await exportWishlistPdf(wish, got, totals, budget);
+            if (ok) trackEvent('pdf', '', wish.size);
             notify(ok ? 'PDF baixado.' : 'Não deu para gerar o PDF.');
           } finally {
             setExportingPdf(false);

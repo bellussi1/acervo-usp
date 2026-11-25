@@ -1,0 +1,12 @@
+{
+  "name": "acervo-usp",
+  "compatibility_date": "2026-11-25",
+  "pages_build_output_dir": "dist",
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "acervo-metrics",
+      "database_id": "6419bfc7-98a5-425c-ba1d-93be51f76890"
+    }
+  ]
+}

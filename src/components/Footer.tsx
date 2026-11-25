@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { trackEvent } from '../lib/analytics';
 import { IconArrowRight, IconChevronDown, IconGithub, IconShield } from './Icons';
 
 const FAQ_ITEMS = [
@@ -85,6 +86,7 @@ export function Footer() {
           href="https://atlas.bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=footer_card_atlas"
           target="_blank"
           rel="noopener"
+          onClick={() => trackEvent('promo', 'atlas')}
         >
           <img
             className="promo-img"
@@ -112,6 +114,7 @@ export function Footer() {
           href="https://bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=footer_card_portfolio"
           target="_blank"
           rel="noopener"
+          onClick={() => trackEvent('promo', 'portfolio')}
         >
           <img
             className="promo-img"
