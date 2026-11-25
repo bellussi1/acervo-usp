@@ -561,6 +561,31 @@ main {
   font-size: 14px;
 }
 
+.foot-atlas {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--white);
+  border: 2px solid var(--ink);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-bottom: 20px;
+}
+
+.foot-atlas h2 {
+  font: 700 20px/1.15 var(--slab);
+  color: var(--ink);
+  margin: 0 0 4px;
+}
+
+.foot-atlas p {
+  margin: 0;
+  color: var(--mute);
+  max-width: 58ch;
+}
+
 .foot p {
   margin: 0 0 8px;
   max-width: 80ch;
@@ -569,6 +594,15 @@ main {
 .foot a {
   color: var(--accent);
   font-weight: 600;
+}
+
+.foot a.btn {
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.foot a.btn.ink {
+  color: var(--white);
 }
 
 /* painéis */
