@@ -1,5 +1,6 @@
 import type { FilterState, SortKey, ViewMode } from '../types';
 import { brl, plural } from '../lib/format';
+import { IconBookmark, IconGrid, IconList, IconShuffle, IconSliders, IconX } from './Icons';
 
 interface Chip {
   key: string;
@@ -86,6 +87,7 @@ export function Toolbar({
     <div className="bar">
       <div className="wrap">
         <button className="btn accent" id="openF" type="button" onClick={onOpenFilters}>
+          <IconSliders size={16} />
           Filtros
           {activeCount > 0 ? (
             <span className="badge" id="nf">
@@ -114,6 +116,7 @@ export function Toolbar({
             aria-pressed={view === 'grid'}
             onClick={() => onViewChange('grid')}
           >
+            <IconGrid size={16} />
             Capas
           </button>
           <button
@@ -122,6 +125,7 @@ export function Toolbar({
             aria-pressed={view === 'list'}
             onClick={() => onViewChange('list')}
           >
+            <IconList size={16} />
             Lista
           </button>
         </div>
@@ -132,12 +136,14 @@ export function Toolbar({
           disabled={resultCount === 0}
           onClick={onRandomBook}
         >
+          <IconShuffle size={16} />
           Aleatório
         </button>
         <span className="count" id="cnt" aria-live="polite">
           {plural(resultCount, 'livro', 'livros')}
         </span>
         <button className="btn wl" id="openW" type="button" onClick={onOpenWishlist}>
+          <IconBookmark size={16} />
           Minha lista
           {wishCount > 0 ? (
             <>
@@ -193,7 +199,7 @@ export function Toolbar({
                 aria-label={`Tirar filtro ${c.label}`}
                 onClick={() => onRemoveChip(c.key, c.value)}
               >
-                ×
+                <IconX size={14} />
               </button>
             </span>
           ))}

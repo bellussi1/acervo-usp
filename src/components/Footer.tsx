@@ -1,3 +1,5 @@
+import { IconArrowRight, IconChevronDown } from './Icons';
+
 const FAQ_ITEMS = [
   {
     q: 'Quando e onde acontece a 28ª Festa do Livro da USP?',
@@ -33,7 +35,10 @@ export function Footer() {
         <div className="faq-list">
           {FAQ_ITEMS.map((item) => (
             <details className="faq-item" key={item.q}>
-              <summary>{item.q}</summary>
+              <summary>
+                <span>{item.q}</span>
+                <IconChevronDown size={18} className="faq-chev" />
+              </summary>
               <p>{item.a}</p>
             </details>
           ))}
@@ -61,7 +66,10 @@ export function Footer() {
               Enciclopédia gratuita de história, política, economia e sociedade com verbetes,
               leituras, grafo de conexões e mapa-múndi histórico.
             </p>
-            <span className="promo-link">Abrir atlas.bellussi.dev →</span>
+            <span className="promo-link">
+              Abrir atlas.bellussi.dev
+              <IconArrowRight size={16} />
+            </span>
           </div>
         </a>
 
@@ -84,7 +92,10 @@ export function Footer() {
             <p>
               Outros projetos abertos, ferramentas para leitura e portfólio de engenharia front-end.
             </p>
-            <span className="promo-link">Ver bellussi.dev →</span>
+            <span className="promo-link">
+              Ver bellussi.dev
+              <IconArrowRight size={16} />
+            </span>
           </div>
         </a>
       </div>

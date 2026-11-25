@@ -1,3 +1,5 @@
+import { IconSearch, IconX } from './Icons';
+
 interface HeaderProps {
   bookCount: number;
   publisherCount: number;
@@ -28,6 +30,7 @@ export function Header({ bookCount, publisherCount, loaded, query, onQueryChange
           <p id="lead">{lead}</p>
           <div className="searchrow" role="search" aria-label="Buscar no catálogo">
           <div className="search-wrap">
+            <IconSearch size={18} className="search-ico" />
             <input
               className="search"
               id="q"
@@ -45,7 +48,7 @@ export function Header({ bookCount, publisherCount, loaded, query, onQueryChange
                 aria-label="Limpar busca"
                 onClick={() => onQueryChange('')}
               >
-                ×
+                <IconX size={18} />
               </button>
             ) : null}
           </div>

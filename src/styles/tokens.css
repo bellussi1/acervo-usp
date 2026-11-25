@@ -13,6 +13,11 @@
   --radius-sm: 8px;
   --radius-md: 10px;
   --radius-lg: 12px;
+  --ctrl-h: 44px;
+  --ctrl-h-sm: 36px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 140ms;
+  --dur-med: 220ms;
   --slab: 'Zilla Slab', Rockwell, Georgia, serif;
   --ui: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
 }

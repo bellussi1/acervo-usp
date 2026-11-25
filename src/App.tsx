@@ -13,6 +13,7 @@ import { BookModal } from './components/BookModal';
 import { WishlistDrawer } from './components/WishlistDrawer';
 import { Footer } from './components/Footer';
 import { InkBackdrop } from './components/InkBackdrop';
+import { IconArrowUp, IconBookmark } from './components/Icons';
 
 const PER_PAGE = 48;
 
@@ -296,6 +297,7 @@ export function App() {
                       book={book}
                       view={view}
                       saved={wish.has(book.id)}
+                      editionCount={book.core ? catalog?.editionsByTitle.get(book.core)?.length ?? 1 : 1}
                       onOpenBook={setActiveBookId}
                       onToggleWish={toggleWish}
                     />
@@ -425,7 +427,8 @@ export function App() {
           aria-label="Voltar ao topo"
           onClick={scrollToTop}
         >
-          ↑ Topo
+          <IconArrowUp size={16} />
+          Topo
         </button>
       ) : null}
 
@@ -436,6 +439,7 @@ export function App() {
           onClick={() => setWishOpen(true)}
         >
           <span className="dock-left">
+            <IconBookmark size={16} />
             Minha lista <span className="badge">{wish.size}</span>
           </span>
           <strong className="dock-total">{brl(totals.p)}</strong>

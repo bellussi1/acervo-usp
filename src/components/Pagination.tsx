@@ -1,3 +1,5 @@
+import { IconChevronLeft, IconChevronRight } from './Icons';
+
 interface PaginationProps {
   page: number;
   pages: number;
@@ -32,7 +34,7 @@ export function Pagination({ page, pages, position = 'bottom', onPageChange }: P
         disabled={page === 1}
         onClick={() => onPageChange(page - 1)}
       >
-        ‹
+        <IconChevronLeft size={18} />
       </button>
       {items.map((item) =>
         typeof item === 'number' ? (
@@ -58,7 +60,7 @@ export function Pagination({ page, pages, position = 'bottom', onPageChange }: P
         disabled={page === pages}
         onClick={() => onPageChange(page + 1)}
       >
-        ›
+        <IconChevronRight size={18} />
       </button>
     </nav>
   );

@@ -1,17 +1,33 @@
 import type { Book, ViewMode } from '../types';
 import { brl } from '../lib/format';
 import { CoverArt } from './CoverArt';
+import { IconCheck, IconLayers, IconPlus } from './Icons';
 
 interface BookCardProps {
   book: Book;
   view: ViewMode;
   saved: boolean;
+  editionCount?: number;
   onOpenBook: (id: string) => void;
   onToggleWish: (id: string) => void;
 }
 
-export function BookCard({ book, view, saved, onOpenBook, onToggleWish }: BookCardProps) {
+export function BookCard({
+  book,
+  view,
+  saved,
+  editionCount = 1,
+  onOpenBook,
+  onToggleWish,
+}: BookCardProps) {
   const saveLabel = `${saved ? 'Tirar da' : 'Pôr na'} minha lista: ${book.t}`;
+  const edButton =
+    editionCount > 1 ? (
+      <button type="button" className="ed-pill" onClick={() => onOpenBook(book.id)}>
+        <IconLayers size={13} />
+        {editionCount} edições
+      </button>
+    ) : null;
 
   if (view === 'list') {
     return (
@@ -27,6 +43,7 @@ export function BookCard({ book, view, saved, onOpenBook, onToggleWish }: BookCa
           </h3>
           {book.a ? <p className="author">{book.a}</p> : null}
           <p className="pub">{book.e}</p>
+          {edButton}
         </div>
         <div className="list-actions">
           {book.p != null ? (
@@ -54,7 +71,7 @@ export function BookCard({ book, view, saved, onOpenBook, onToggleWish }: BookCa
             aria-label={saveLabel}
             onClick={() => onToggleWish(book.id)}
           >
-            {saved ? '✓' : '+'}
+            {saved ? <IconCheck size={18} /> : <IconPlus size={18} />}
           </button>
         </div>
       </article>
@@ -84,7 +101,7 @@ export function BookCard({ book, view, saved, onOpenBook, onToggleWish }: BookCa
           aria-label={saveLabel}
           onClick={() => onToggleWish(book.id)}
         >
-          {saved ? '✓' : '+'}
+          {saved ? <IconCheck size={18} /> : <IconPlus size={18} />}
         </button>
       </div>
       <div className="meta">
@@ -95,6 +112,7 @@ export function BookCard({ book, view, saved, onOpenBook, onToggleWish }: BookCa
         </h3>
         {book.a ? <p className="author">{book.a}</p> : null}
         <p className="pub">{book.e}</p>
+        {edButton}
       </div>
     </article>
   );

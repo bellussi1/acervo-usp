@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { WishItem, WishTotals } from '../types';
 import { brl, plural } from '../lib/format';
 import { CoverArt } from './CoverArt';
+import { IconCopy, IconDownload, IconLink, IconTrash, IconX } from './Icons';
 
 interface WishlistDrawerProps {
   open: boolean;
@@ -41,6 +42,7 @@ export function WishlistDrawer({
   onClearWish,
 }: WishlistDrawerProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const [onlyPending, setOnlyPending] = useState(false);
 
   useEffect(() => {
     const el = ref.current;
@@ -52,15 +54,17 @@ export function WishlistDrawer({
   const groups = useMemo(() => {
     const byEd: Record<string, [string, WishItem][]> = {};
     wish.forEach((item, id) => {
+      if (onlyPending && got.has(id)) return;
       (byEd[item.e] ??= []).push([id, item]);
     });
     return Object.keys(byEd)
       .sort((a, b) => a.localeCompare(b, 'pt'))
       .map((ed) => [ed, byEd[ed].sort((a, b) => a[1].t.localeCompare(b[1].t, 'pt'))] as const);
-  }, [wish]);
+  }, [wish, got, onlyPending]);
 
   const pct = budget > 0 ? Math.min(100, Math.round((totals.p / budget) * 100)) : 0;
   const over = budget > 0 && totals.p > budget;
+  const pendingCount = Math.max(0, wish.size - totals.gn);
 
   return (
     <dialog
@@ -77,6 +81,7 @@ export function WishlistDrawer({
         <div className="ph-head">
           <h2 id="tW">Minha lista</h2>
           <button className="btn" type="button" onClick={onClose}>
+            <IconX size={16} />
             Fechar
           </button>
         </div>
@@ -164,54 +169,77 @@ export function WishlistDrawer({
                 />
               </div>
 
-              {groups.map(([ed, list]) => {
-                const sub = list.reduce((sum, [, x]) => sum + (x.p || 0), 0);
-                return (
-                  <div key={ed}>
-                    <h3 className="w-ed">
-                      {ed}
-                      <span>
-                        {plural(list.length, 'livro', 'livros')}, {brl(sub)}
-                      </span>
-                    </h3>
-                    {list.map(([id, x]) => {
-                      const checked = got.has(id);
-                      return (
-                        <div className={`wi${checked ? ' got' : ''}`} key={id}>
-                          <input
-                            type="checkbox"
-                            className="wck"
-                            checked={checked}
-                            aria-label={`Marcar como pego: ${x.t}`}
-                            onChange={(e) => onToggleGot(id, e.target.checked)}
-                          />
-                          <div className="c">
-                            <CoverArt isbn={x.isbn} title={x.t} showPlaceholder={false} />
+              <div className="seg w-filter" role="group" aria-label="Filtrar itens na feira">
+                <button
+                  type="button"
+                  aria-pressed={!onlyPending}
+                  onClick={() => setOnlyPending(false)}
+                >
+                  Todos ({wish.size})
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={onlyPending}
+                  onClick={() => setOnlyPending(true)}
+                >
+                  Faltam pegar ({pendingCount})
+                </button>
+              </div>
+
+              {onlyPending && groups.length === 0 ? (
+                <div className="empty w-done">Todos os livros da lista já foram pegos.</div>
+              ) : (
+                groups.map(([ed, list]) => {
+                  const sub = list.reduce((sum, [, x]) => sum + (x.p || 0), 0);
+                  return (
+                    <div key={ed}>
+                      <h3 className="w-ed">
+                        {ed}
+                        <span>
+                          {plural(list.length, 'livro', 'livros')}, {brl(sub)}
+                        </span>
+                      </h3>
+                      {list.map(([id, x]) => {
+                        const checked = got.has(id);
+                        return (
+                          <div className={`wi${checked ? ' got' : ''}`} key={id}>
+                            <input
+                              type="checkbox"
+                              className="wck"
+                              checked={checked}
+                              aria-label={`Marcar como pego: ${x.t}`}
+                              onChange={(e) => onToggleGot(id, e.target.checked)}
+                            />
+                            <div className="c">
+                              <CoverArt isbn={x.isbn} title={x.t} showPlaceholder={false} />
+                            </div>
+                            <div>
+                              <h4>{x.t}</h4>
+                              {x.a ? <p>{x.a}</p> : null}
+                            </div>
+                            <div className="r">
+                              <b>{x.p != null ? brl(x.p) : 'Sem preço'}</b>
+                              <button type="button" onClick={() => onToggleWish(id)}>
+                                Tirar
+                              </button>
+                            </div>
                           </div>
-                          <div>
-                            <h4>{x.t}</h4>
-                            {x.a ? <p>{x.a}</p> : null}
-                          </div>
-                          <div className="r">
-                            <b>{x.p != null ? brl(x.p) : 'Sem preço'}</b>
-                            <button type="button" onClick={() => onToggleWish(id)}>
-                              Tirar
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                );
-              })}
+                        );
+                      })}
+                    </div>
+                  );
+                })
+              )}
             </>
           )}
         </div>
         <div className="ph-foot wfoot">
           <button className="btn" id="wCopy" type="button" disabled={!wish.size} onClick={onCopyText}>
+            <IconCopy size={16} />
             Copiar texto
           </button>
           <button className="btn" id="wLink" type="button" disabled={!wish.size} onClick={onCopyLink}>
+            <IconLink size={16} />
             Copiar link
           </button>
           <button
@@ -221,9 +249,11 @@ export function WishlistDrawer({
             disabled={!wish.size || exportingPdf}
             onClick={onExportPdf}
           >
+            <IconDownload size={18} />
             {exportingPdf ? 'Gerando PDF...' : 'Baixar PDF'}
           </button>
           <button className="btn" id="wClear" type="button" disabled={!wish.size} onClick={onClearWish}>
+            <IconTrash size={16} />
             Esvaziar
           </button>
         </div>

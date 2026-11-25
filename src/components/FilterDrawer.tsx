@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { FilterState, GroupKey } from '../types';
 import { norm, plural } from '../lib/format';
+import { IconTrash, IconX } from './Icons';
 
 interface FilterDrawerProps {
   open: boolean;
@@ -69,6 +70,7 @@ export function FilterDrawer({
         <div className="ph-head">
           <h2 id="tF">Filtros</h2>
           <button className="btn" type="button" onClick={onClose}>
+            <IconX size={16} />
             Fechar
           </button>
         </div>
@@ -219,6 +221,7 @@ export function FilterDrawer({
               onClearAll();
             }}
           >
+            <IconTrash size={16} />
             Limpar filtros
           </button>
           <button className="btn ink" id="seeN" type="button" onClick={onClose}>
