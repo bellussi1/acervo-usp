@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { WishItem, WishTotals } from '../types';
 import { brl, plural } from '../lib/format';
 import { CoverArt } from './CoverArt';
-import { IconCopy, IconDownload, IconLink, IconTrash, IconX } from './Icons';
+import { IconCopy, IconDownload, IconLink, IconShield, IconTrash, IconX } from './Icons';
 
 interface WishlistDrawerProps {
   open: boolean;
@@ -123,6 +123,7 @@ export function WishlistDrawer({
               Sua lista está vazia.
               <br />
               Toque no + de um livro para guardá-lo aqui.
+              <p className="w-empty-note">Seus itens ficam salvos só neste dispositivo, sem cadastro.</p>
             </div>
           ) : (
             <>
@@ -153,6 +154,21 @@ export function WishlistDrawer({
                     </div>
                   </>
                 ) : null}
+              </div>
+
+              <div className="w-notice" role="note">
+                <IconShield size={18} className="w-notice-ico" />
+                <div>
+                  <strong>Sua lista fica salva só neste dispositivo.</strong>
+                  <p>
+                    Não guardamos dados em servidor. Recomendamos salvar o link da sua lista para não
+                    perdê-la se limpar o navegador ou trocar de aparelho.
+                  </p>
+                  <button type="button" className="w-notice-link" onClick={onCopyLink}>
+                    <IconLink size={14} />
+                    Copiar link de backup
+                  </button>
+                </div>
               </div>
 
               <div className="budget-row">
