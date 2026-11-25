@@ -1,6 +1,45 @@
+const FAQ_ITEMS = [
+  {
+    q: 'Quando e onde acontece a 28ª Festa do Livro da USP?',
+    a: 'A 28ª Festa do Livro da USP acontece de 25 a 29 de novembro de 2026, na Cidade Universitária da USP (Campus Butantã), em São Paulo - SP.',
+  },
+  {
+    q: 'Quantos livros e editoras estão no catálogo?',
+    a: 'O catálogo reúne 31.088 livros de 170 editoras participantes que publicaram lista oficial para a 28ª edição, incluindo o catálogo da Companhia das Letras e selos como Zahar e Penguin-Companhia.',
+  },
+  {
+    q: 'Os preços exibidos já estão com os 50% de desconto?',
+    a: 'Sim. Todos os valores exibidos já consideram o desconto mínimo de 50% publicado pelas editoras nas listas oficiais, além do preço cheio de capa riscado quando informado.',
+  },
+  {
+    q: 'Como comparar o preço do mesmo livro entre editoras diferentes?',
+    a: 'Ao clicar em qualquer título, o catálogo exibe a seção "Outras edições na feira", listando versões do mesmo livro em outras editoras ordenadas do menor para o maior preço.',
+  },
+  {
+    q: 'Dá para montar uma lista de compras e salvar em PDF?',
+    a: 'Sim. Você pode adicionar livros em Minha lista, definir um teto de orçamento, separar os itens por editora (estande), gerar um link compartilhável e exportar um checklist em PDF.',
+  },
+  {
+    q: 'Este site é oficial da USP ou da Edusp?',
+    a: 'Não. Trata-se de um projeto independente e gratuito mantido por Enzo Bellussi com base nas listas públicas das editoras. O site oficial da feira é festadolivro.edusp.com.br, e recomenda-se confirmar o preço final no estande.',
+  },
+];
+
 export function Footer() {
   return (
     <footer className="wrap foot">
+      <section className="faq" aria-labelledby="faq-heading">
+        <h2 id="faq-heading">Perguntas frequentes sobre a 28ª Festa do Livro da USP</h2>
+        <div className="faq-list">
+          {FAQ_ITEMS.map((item) => (
+            <details className="faq-item" key={item.q}>
+              <summary>{item.q}</summary>
+              <p>{item.a}</p>
+            </details>
+          ))}
+        </div>
+      </section>
+
       <div className="foot-cards">
         <a
           className="promo-card"
@@ -65,7 +104,10 @@ export function Footer() {
           Dados extraídos dos PDFs e catálogos publicados pelas editoras para a feira. Algumas listas trazem títulos e
           autores cortados na origem, e o gênero é uma classificação automática feita a partir do assunto e do título.
         </p>
-        <p>Confira o preço no estande antes de pagar. Capas carregadas por ISBN, quando disponíveis.</p>
+        <p>
+          Confira o preço no estande antes de pagar. Capas carregadas por ISBN, quando disponíveis.{' '}
+          <a href="./llms.txt">Resumo para IAs (llms.txt)</a>
+        </p>
       </div>
     </footer>
   );

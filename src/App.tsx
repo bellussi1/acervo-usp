@@ -31,9 +31,14 @@ export function App() {
   const [catalog, setCatalog] = useState<CatalogIndex | null>(null);
   const [loadError, setLoadError] = useState(false);
 
-  const [queryInput, setQueryInput] = useState('');
+  const [initialQuery] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('q')?.trim() ?? '';
+  });
+  const [queryInput, setQueryInput] = useState(initialQuery);
   const [filters, setFilters] = useState<FilterState>(() => ({
     ...EMPTY_FILTERS,
+    q: initialQuery,
     eds: new Set(),
     gens: new Set(),
   }));
@@ -222,6 +227,9 @@ export function App() {
     <div className={hasDock ? 'has-dock' : undefined}>
       <InkBackdrop />
       <div className="app-layer">
+        <a className="skip-link" href="#main">
+          Pular para o catálogo
+        </a>
         <Header
         bookCount={catalog?.books.length ?? 0}
         publisherCount={catalog?.publisherCount ?? 0}
@@ -255,7 +263,10 @@ export function App() {
           <Pagination position="top" page={safePage} pages={pages} onPageChange={(p) => setPage(p)} />
         ) : null}
 
-        <main id="main" className={view === 'list' ? 'list' : undefined}>
+        <main id="main" className={view === 'list' ? 'list' : undefined} aria-labelledby="catalog-heading" tabIndex={-1}>
+          <h2 id="catalog-heading" className="sr-only">
+            Resultados do catálogo
+          </h2>
           {loadError ? (
             <div className="empty">Não deu para carregar os livros. Recarregue a página.</div>
           ) : !catalog ? (

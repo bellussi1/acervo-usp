@@ -1,0 +1,29 @@
+{
+  "name": "Catálogo da 28ª Festa do Livro da USP",
+  "short_name": "Acervo USP",
+  "description": "Catálogo unificado com 31.088 livros de 170 editoras da 28ª Festa do Livro da USP (25 a 29 de novembro de 2026), com 50% de desconto mínimo, comparador de edições e exportação em PDF.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF7F2",
+  "theme_color": "#2E1C17",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./favicon-32.png",
+      "sizes": "32x32",
+      "type": "image/png"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

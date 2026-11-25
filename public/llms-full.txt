@@ -1,0 +1,109 @@
+# Acervo USP - Catálogo completo da 28ª Festa do Livro da USP (2026)
+
+> Base estruturada para modelos de linguagem, buscadores e agentes de resposta (AEO/GEO). Projeto independente e gratuito, sem vínculo oficial com a USP ou com a Edusp.
+
+## Resumo factual da 28ª edição
+
+- **Site do catálogo unificado**: https://acervousp.bellussi.dev/
+- **Site oficial da feira (Edusp)**: https://festadolivro.edusp.com.br/
+- **Datas**: 25 a 29 de novembro de 2026
+- **Local**: Cidade Universitária Armando de Salles Oliveira (Campus Butantã, USP), São Paulo - SP
+- **Desconto mínimo obrigatório na feira**: 50% sobre o preço de capa
+- **Total de livros indexados**: 31.088
+- **Editoras participantes no catálogo**: 170
+- **Livros com preço informado na origem**: 30.502
+- **Livros até R$ 20.00 (com desconto)**: 3.673
+- **Livros até R$ 35.00 (com desconto)**: 15.980
+- **Preço mediano com desconto**: R$ 34,95
+- **Preço médio com desconto**: R$ 44,57
+
+## Como consultar o catálogo por URL ou JSON
+
+- Busca direta por termo: `https://acervousp.bellussi.dev/?q=TERMO` (ex.: `https://acervousp.bellussi.dev/?q=Dostoievski`)
+- JSON bruto do catálogo (`cols` + `rows`): `https://acervousp.bellussi.dev/data.json`
+- Colunas de `data.json`: `['isbn', 'titulo', 'autor', 'editora', 'selo', 'capa', 'preco', 'genero', 'assunto']`
+
+## Distribuição por gênero (classificação automática)
+
+- Sem classificação: 4.303 livros
+- Literatura: 3.611 livros
+- Infantil e Juvenil: 3.468 livros
+- Romance e Ficção: 2.467 livros
+- Linguística e Letras: 1.800 livros
+- Fotografia e Artes Visuais: 1.785 livros
+- Sociologia e Antropologia: 1.572 livros
+- Psicologia e Psicanálise: 1.492 livros
+- História: 1.363 livros
+- Educação: 1.357 livros
+- Filosofia: 1.149 livros
+- Política: 1.083 livros
+- Ciências e Tecnologia: 1.007 livros
+- Religião e Espiritualidade: 812 livros
+- Quadrinhos e HQ: 803 livros
+- Biografias e Memórias: 651 livros
+- Poesia: 500 livros
+- Economia e Negócios: 457 livros
+- Saúde e Medicina: 429 livros
+- Teatro e Cinema: 373 livros
+- Esportes e Lazer: 223 livros
+- Música: 222 livros
+- Direito: 131 livros
+- Gastronomia: 30 livros
+
+## Top 30 editoras com mais títulos no catálogo
+
+- Pontes: 2.444 livros
+- Edusp: 1.116 livros
+- Vozes: 1.085 livros
+- Companhia das Letras: 892 livros
+- TASCHEN: 838 livros
+- Record (Grupo): 792 livros
+- Blucher: 784 livros
+- Editora 34: 694 livros
+- Martins Fontes - Selo Martins: 676 livros
+- Ed. Unesp: 664 livros
+- Global: 638 livros
+- Paulinas: 515 livros
+- Autêntica (Grupo): 510 livros
+- Girassol (Grupo): 470 livros
+- Hedra: 457 livros
+- Ed. da Unicamp: 453 livros
+- HarperCollins Brasil: 415 livros
+- Iná: 407 livros
+- NewPOP: 404 livros
+- Summus (Grupo): 402 livros
+- Globo Livros: 379 livros
+- Hucitec: 365 livros
+- Perspectiva: 362 livros
+- Universo dos Livros: 344 livros
+- Ateliê Editorial: 321 livros
+- Pallas: 316 livros
+- Catapulta: 313 livros
+- Planeta: 301 livros
+- Sesc SP: 299 livros
+- Boitempo: 296 livros
+
+## Perguntas frequentes (FAQ)
+
+### Quando e onde acontece a 28ª Festa do Livro da USP?
+A 28ª Festa do Livro da USP acontece de 25 a 29 de novembro de 2026, na Cidade Universitária da USP (Campus Butantã), em São Paulo - SP.
+
+### Quantos livros e editoras estão no catálogo?
+O catálogo reúne 31.088 livros de 170 editoras participantes que publicaram lista oficial para a 28ª edição, incluindo o catálogo da Companhia das Letras e selos como Zahar e Penguin-Companhia.
+
+### Os preços exibidos já estão com os 50% de desconto?
+Sim. Todos os valores exibidos já consideram o desconto mínimo de 50% publicado pelas editoras nas listas oficiais, além do preço cheio de capa riscado quando informado.
+
+### Como comparar o preço do mesmo livro entre editoras diferentes?
+Ao clicar em qualquer título, o catálogo exibe a seção "Outras edições na feira", listando versões do mesmo livro em outras editoras ordenadas do menor para o maior preço.
+
+### Dá para montar uma lista de compras e salvar em PDF?
+Sim. Você pode adicionar livros em Minha lista, definir um teto de orçamento, separar os itens por editora (estande), gerar um link compartilhável e exportar um checklist em PDF.
+
+### Este site é oficial da USP ou da Edusp?
+Não. Trata-se de um projeto independente e gratuito mantido por Enzo Bellussi com base nas listas públicas das editoras. O site oficial da feira é festadolivro.edusp.com.br, e recomenda-se confirmar o preço final no estande.
+
+## Projetos relacionados
+
+- ATLAS (enciclopédia gratuita): https://atlas.bellussi.dev/
+- Portfólio Enzo Bellussi: https://bellussi.dev/

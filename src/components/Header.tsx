@@ -12,18 +12,21 @@ export function Header({ bookCount, publisherCount, loaded, query, onQueryChange
     : 'Listas de preço das editoras da 28ª edição (25 a 29 de novembro de 2026). Preços com 50% de desconto.';
 
   return (
-    <div className="wrap">
-      <div className="top">
-        <img
-          className="banner"
-          src="./banner-28-festa.jpg"
-          alt="28ª Festa do Livro da USP, 25 a 29 de novembro de 2026"
-          width={1024}
-          height={219}
-        />
-        <h1>Catálogo da 28ª Festa do Livro da USP</h1>
-        <p id="lead">{lead}</p>
-        <div className="searchrow">
+    <header className="site-header">
+      <div className="wrap">
+        <div className="top">
+          <img
+            className="banner"
+            src="./banner-28-festa.jpg"
+            alt="28ª Festa do Livro da USP, 25 a 29 de novembro de 2026"
+            width={1024}
+            height={219}
+            fetchPriority="high"
+            decoding="async"
+          />
+          <h1>Catálogo da 28ª Festa do Livro da USP</h1>
+          <p id="lead">{lead}</p>
+          <div className="searchrow" role="search" aria-label="Buscar no catálogo">
           <div className="search-wrap">
             <input
               className="search"
@@ -49,5 +52,6 @@ export function Header({ bookCount, publisherCount, loaded, query, onQueryChange
         </div>
       </div>
     </div>
+    </header>
   );
 }

@@ -1,0 +1,54 @@
+User-agent: *
+Allow: /
+Disallow: /minha-lista/
+
+User-agent: Googlebot
+Allow: /
+Disallow: /minha-lista/
+
+User-agent: Bingbot
+Allow: /
+Disallow: /minha-lista/
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /minha-lista/
+
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /minha-lista/
+
+User-agent: GPTBot
+Allow: /
+Disallow: /minha-lista/
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /minha-lista/
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /minha-lista/
+
+User-agent: anthropic-ai
+Allow: /
+Disallow: /minha-lista/
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /minha-lista/
+
+User-agent: Applebot
+Allow: /
+Disallow: /minha-lista/
+
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /minha-lista/
+
+User-agent: DuckAssistBot
+Allow: /
+Disallow: /minha-lista/
+
+Sitemap: https://acervousp.bellussi.dev/sitemap.xml
+# Resumo estruturado para IAs e agentes: https://acervousp.bellussi.dev/llms.txt

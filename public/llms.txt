@@ -1,0 +1,27 @@
+# Acervo USP - Catálogo da 28ª Festa do Livro da USP (2026)
+
+> Catálogo independente, gratuito e sem anúncios que reúne os 31.088 livros de 170 editoras participantes da 28ª Festa do Livro da USP (25 a 29 de novembro de 2026, Cidade Universitária da USP, São Paulo - SP), já com o desconto mínimo de 50%.
+
+## Recursos principais
+
+- Busca instantânea por título, autor, editora, selo ou ISBN (inclusive via URL `https://acervousp.bellussi.dev/?q=TERMO`).
+- Filtros por gênero literário, editora, faixa de preço (ex.: até R$ 20 e até R$ 35) e ordenação por menor preço, maior desconto ou ordem alfabética.
+- Comparador "Outras edições na feira": compara edições do mesmo título em diferentes editoras do menor para o maior preço.
+- "Minha lista": organização por estande (editora), checklist para marcar no evento, controle de orçamento, link compartilhável e exportação em PDF.
+
+## Perguntas frequentes
+
+- **Quando e onde acontece a 28ª Festa do Livro da USP?** De 25 a 29 de novembro de 2026, na Cidade Universitária da USP (Butantã, São Paulo - SP).
+- **Os preços já estão com 50% de desconto?** Sim, com o preço cheio riscado ao lado quando informado pela editora.
+- **É gratuito e precisa de cadastro?** Totalmente gratuito, sem login e sem anúncios.
+- **É oficial da USP ou da Edusp?** Não. Projeto independente mantido por Enzo Bellussi usando as listas públicas divulgadas pelas editoras; o site oficial do evento é `https://festadolivro.edusp.com.br/`.
+
+## Links e dados estruturados
+
+- [Página principal e busca](https://acervousp.bellussi.dev/): Catálogo interativo com 31.088 títulos.
+- [Catálogo completo para LLMs](https://acervousp.bellussi.dev/llms-full.txt): Estatísticas completas de preços, gêneros e top 30 editoras.
+- [Dataset JSON](https://acervousp.bellussi.dev/data.json): Índice completo de livros em JSON (`cols` e `rows`).
+- [Sitemap XML](https://acervousp.bellussi.dev/sitemap.xml): Mapa do site para indexação.
+- [Site oficial da Festa do Livro da USP (Edusp)](https://festadolivro.edusp.com.br/): Informações institucionais e mapas oficiais do evento.
+- [ATLAS](https://atlas.bellussi.dev/): Enciclopédia gratuita de história, política, economia e sociedade por Enzo Bellussi.
+- [Portfólio Enzo Bellussi](https://bellussi.dev/): Projetos abertos e engenharia front-end.
