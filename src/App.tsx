@@ -44,6 +44,12 @@ function cycleFacet(inc: Set<string>, exc: Set<string>, value: string): [Set<str
   return [nextInc, nextExc];
 }
 
+function slugifyPublisher(name: string): string {
+  return norm(name)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
 export function App() {
   const [catalog, setCatalog] = useState<CatalogIndex | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -130,11 +136,7 @@ export function App() {
     else params.delete('q');
 
     if (filters.eds.size > 0) {
-      const slug = (s: string) =>
-        norm(s)
-          .replace(/[^a-z0-9]+/g, '-')
-          .replace(/^-+|-+$/g, '');
-      params.set('editora', Array.from(filters.eds).map(slug).join(','));
+      params.set('editora', Array.from(filters.eds).map(slugifyPublisher).join(','));
     } else {
       params.delete('editora');
     }
@@ -172,6 +174,25 @@ export function App() {
     () => (catalog ? filterAndSortBooks(catalog.sortedByTitle, filters, true) : []),
     [catalog, filters],
   );
+
+  useEffect(() => {
+    if (!catalog) return;
+    const baseTitle = `Festa do Livro da USP 2026: Catálogo com ${catalog.books.length.toLocaleString('pt-BR')} livros`;
+    const canonicalEl = document.querySelector<HTMLLinkElement>('link[rel="canonical"]');
+    if (filters.eds.size === 1 && !filters.q.trim()) {
+      const ed = Array.from(filters.eds)[0];
+      const countLabel = `${filtered.length.toLocaleString('pt-BR')} ${filtered.length === 1 ? 'livro' : 'livros'}`;
+      document.title = `${ed} na Festa do Livro da USP 2026 (${countLabel}) | Acervo USP`;
+      if (canonicalEl) {
+        canonicalEl.href = `https://acervousp.bellussi.dev/?editora=${slugifyPublisher(ed)}`;
+      }
+    } else {
+      document.title = baseTitle;
+      if (canonicalEl) {
+        canonicalEl.href = 'https://acervousp.bellussi.dev/';
+      }
+    }
+  }, [catalog, filters.eds, filters.q, filtered.length]);
 
   const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const safePage = Math.min(page, pages);
