@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { FilterState, GroupKey } from '../types';
+import type { FilterState, GroupKey, TriState } from '../types';
 import { norm, plural } from '../lib/format';
-import { IconTrash, IconX } from './Icons';
+import { IconCheck, IconTrash, IconX } from './Icons';
 
 interface FilterDrawerProps {
   open: boolean;
@@ -19,6 +19,45 @@ interface FilterDrawerProps {
 }
 
 const PRICE_PRESETS = [20, 35, 50];
+
+function TriFacetOption({
+  name,
+  count,
+  inc,
+  exc,
+  onToggle,
+}: {
+  name: string;
+  count: number;
+  inc: Set<string>;
+  exc: Set<string>;
+  onToggle: (value: string) => void;
+}) {
+  const state: TriState = inc.has(name) ? 'include' : exc.has(name) ? 'exclude' : 'none';
+  const stateText =
+    state === 'include' ? 'incluído' : state === 'exclude' ? 'excluído' : 'não filtrado';
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={state === 'include' ? 'true' : state === 'exclude' ? 'mixed' : 'false'}
+      aria-label={`${name}: ${stateText}`}
+      className="opt opt-tri"
+      data-state={state}
+      onClick={() => onToggle(name)}
+    >
+      <span className="tri-box" aria-hidden="true">
+        {state === 'include' ? (
+          <IconCheck size={14} strokeWidth={2.75} />
+        ) : state === 'exclude' ? (
+          <IconX size={14} strokeWidth={2.75} />
+        ) : null}
+      </span>
+      <span className="tri-label">{name}</span>
+      <small>{count.toLocaleString('pt-BR')}</small>
+    </button>
+  );
+}
 
 export function FilterDrawer({
   open,
@@ -77,23 +116,24 @@ export function FilterDrawer({
         <div className="ph-body">
           <fieldset>
             <legend>Gênero</legend>
+            <p className="tri-hint">1 clique inclui · 2 cliques exclui · 3º limpa</p>
             <div id="fG">
               {genres.map(([name, count]) => (
-                <label className="opt" key={name}>
-                  <input
-                    type="checkbox"
-                    checked={filters.gens.has(name)}
-                    onChange={() => onToggleGenre(name)}
-                  />
-                  {name}
-                  <small>{count.toLocaleString('pt-BR')}</small>
-                </label>
+                <TriFacetOption
+                  key={name}
+                  name={name}
+                  count={count}
+                  inc={filters.gens}
+                  exc={filters.exGens}
+                  onToggle={onToggleGenre}
+                />
               ))}
             </div>
           </fieldset>
 
           <fieldset>
             <legend>Editora</legend>
+            <p className="tri-hint">1 clique inclui · 2 cliques exclui · 3º limpa</p>
             <div className="field-group">
               <label className="field-label" htmlFor="edq">
                 Buscar editora
@@ -110,15 +150,14 @@ export function FilterDrawer({
             <div className="box" id="fE">
               {visiblePublishers.length ? (
                 visiblePublishers.map(([name, count]) => (
-                  <label className="opt" key={name}>
-                    <input
-                      type="checkbox"
-                      checked={filters.eds.has(name)}
-                      onChange={() => onTogglePublisher(name)}
-                    />
-                    {name}
-                    <small>{count.toLocaleString('pt-BR')}</small>
-                  </label>
+                  <TriFacetOption
+                    key={name}
+                    name={name}
+                    count={count}
+                    inc={filters.eds}
+                    exc={filters.exEds}
+                    onToggle={onTogglePublisher}
+                  />
                 ))
               ) : (
                 <p className="opt">Nenhuma editora com esse nome.</p>

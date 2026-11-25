@@ -1,11 +1,12 @@
 import type { FilterState, SortKey, ViewMode } from '../types';
 import { brl, plural } from '../lib/format';
-import { IconBookmark, IconGrid, IconList, IconShuffle, IconSliders, IconX } from './Icons';
+import { IconBookmark, IconGrid, IconList, IconShuffle, IconSliders, IconTrash, IconX } from './Icons';
 
 interface Chip {
   key: string;
   value: string;
   label: string;
+  exclude?: boolean;
 }
 
 interface ToolbarProps {
@@ -23,6 +24,7 @@ interface ToolbarProps {
   onQuickPrice: (cap: number) => void;
   onQuickGenre: (genre: string) => void;
   onRemoveChip: (key: string, value: string) => void;
+  onClearAll: () => void;
 }
 
 const QUICK_PRICES = [20, 35];
@@ -51,10 +53,13 @@ export function Toolbar({
   onQuickPrice,
   onQuickGenre,
   onRemoveChip,
+  onClearAll,
 }: ToolbarProps) {
   const activeCount =
     filters.eds.size +
+    filters.exEds.size +
     filters.gens.size +
+    filters.exGens.size +
     (filters.pmin != null || filters.pmax != null ? 1 : 0) +
     (filters.onlyPriced ? 1 : 0) +
     (filters.grp ? 1 : 0);
@@ -64,7 +69,9 @@ export function Toolbar({
     chips.push({ key: 'q', value: '', label: `Busca: ${queryText.trim()}` });
   }
   filters.gens.forEach((g) => chips.push({ key: 'g', value: g, label: g }));
+  filters.exGens.forEach((g) => chips.push({ key: 'xg', value: g, label: `Sem: ${g}`, exclude: true }));
   filters.eds.forEach((e) => chips.push({ key: 'e', value: e, label: e }));
+  filters.exEds.forEach((e) => chips.push({ key: 'xe', value: e, label: `Sem: ${e}`, exclude: true }));
   if (filters.pmin != null || filters.pmax != null) {
     const parts = [
       filters.pmin != null ? `De R$ ${filters.pmin}` : '',
@@ -174,14 +181,16 @@ export function Toolbar({
           })}
           {QUICK_GENRES.map((genre) => {
             const on = filters.gens.has(genre);
+            const excluded = filters.exGens.has(genre);
             return (
               <button
                 key={genre}
                 type="button"
-                className="qpill"
-                aria-pressed={on}
+                className={`qpill${excluded ? ' excluded' : ''}`}
+                aria-pressed={on || excluded}
                 onClick={() => onQuickGenre(genre)}
               >
+                {excluded ? <IconX size={12} /> : null}
                 {genre}
               </button>
             );
@@ -192,7 +201,7 @@ export function Toolbar({
       <div className="wrap">
         <div className="chips" id="chips">
           {chips.map((c) => (
-            <span className="chip" key={`${c.key}:${c.value}`}>
+            <span className={`chip${c.exclude ? ' exclude' : ''}`} key={`${c.key}:${c.value}`}>
               {c.label}
               <button
                 type="button"
@@ -203,6 +212,12 @@ export function Toolbar({
               </button>
             </span>
           ))}
+          {chips.length > 0 ? (
+            <button type="button" className="chip-clear" onClick={onClearAll}>
+              <IconTrash size={14} />
+              Limpar filtros
+            </button>
+          ) : null}
         </div>
       </div>
     </div>

@@ -46,11 +46,14 @@ export interface WishItem {
 export type SortKey = 'titulo' | 'autor' | 'editora' | 'preco' | 'preco-d' | 'desc';
 export type GroupKey = '' | 'editora' | 'genero';
 export type ViewMode = 'grid' | 'list';
+export type TriState = 'none' | 'include' | 'exclude';
 
 export interface FilterState {
   q: string;
   eds: Set<string>;
+  exEds: Set<string>;
   gens: Set<string>;
+  exGens: Set<string>;
   pmin: number | null;
   pmax: number | null;
   onlyPriced: boolean;

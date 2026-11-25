@@ -20,13 +20,29 @@ const PER_PAGE = 48;
 const EMPTY_FILTERS: FilterState = {
   q: '',
   eds: new Set(),
+  exEds: new Set(),
   gens: new Set(),
+  exGens: new Set(),
   pmin: null,
   pmax: null,
   onlyPriced: false,
   ord: 'titulo',
   grp: '',
 };
+
+function cycleFacet(inc: Set<string>, exc: Set<string>, value: string): [Set<string>, Set<string>] {
+  const nextInc = new Set(inc);
+  const nextExc = new Set(exc);
+  if (nextInc.has(value)) {
+    nextInc.delete(value);
+    nextExc.add(value);
+  } else if (nextExc.has(value)) {
+    nextExc.delete(value);
+  } else {
+    nextInc.add(value);
+  }
+  return [nextInc, nextExc];
+}
 
 export function App() {
   const [catalog, setCatalog] = useState<CatalogIndex | null>(null);
@@ -41,7 +57,9 @@ export function App() {
     ...EMPTY_FILTERS,
     q: initialQuery,
     eds: new Set(),
+    exEds: new Set(),
     gens: new Set(),
+    exGens: new Set(),
   }));
   const [page, setPage] = useState(1);
   const [view, setView] = useState<ViewMode>(
@@ -155,13 +173,35 @@ export function App() {
     localStorage.setItem('g-view', next);
   };
 
-  const toggleGenre = (g: string) => {
+  const cycleGenre = (g: string) => {
+    startTransition(() => {
+      setFilters((prev) => {
+        const [gens, exGens] = cycleFacet(prev.gens, prev.exGens, g);
+        return { ...prev, gens, exGens };
+      });
+      setPage(1);
+    });
+  };
+
+  const cyclePublisher = (ed: string) => {
+    startTransition(() => {
+      setFilters((prev) => {
+        const [eds, exEds] = cycleFacet(prev.eds, prev.exEds, ed);
+        return { ...prev, eds, exEds };
+      });
+      setPage(1);
+    });
+  };
+
+  const toggleQuickGenre = (g: string) => {
     startTransition(() => {
       setFilters((prev) => {
         const gens = new Set(prev.gens);
-        if (gens.has(g)) gens.delete(g);
+        const exGens = new Set(prev.exGens);
+        if (exGens.has(g)) exGens.delete(g);
+        else if (gens.has(g)) gens.delete(g);
         else gens.add(g);
-        return { ...prev, gens };
+        return { ...prev, gens, exGens };
       });
       setPage(1);
     });
@@ -185,27 +225,42 @@ export function App() {
         q: clearQuery ? '' : prev.q,
         ord: prev.ord,
         eds: new Set(),
+        exEds: new Set(),
         gens: new Set(),
+        exGens: new Set(),
       }));
       setPage(1);
     });
   };
 
   const handleRemoveChip = (key: string, value: string) => {
-    if (key === 'q') {
-      setQueryInput('');
-    } else if (key === 'g') {
-      toggleGenre(value);
-      return;
-    }
+    if (key === 'q') setQueryInput('');
     startTransition(() => {
       if (key === 'q') {
         setFilters((prev) => ({ ...prev, q: '' }));
+      } else if (key === 'g') {
+        setFilters((prev) => {
+          const gens = new Set(prev.gens);
+          gens.delete(value);
+          return { ...prev, gens };
+        });
+      } else if (key === 'xg') {
+        setFilters((prev) => {
+          const exGens = new Set(prev.exGens);
+          exGens.delete(value);
+          return { ...prev, exGens };
+        });
       } else if (key === 'e') {
         setFilters((prev) => {
           const eds = new Set(prev.eds);
           eds.delete(value);
           return { ...prev, eds };
+        });
+      } else if (key === 'xe') {
+        setFilters((prev) => {
+          const exEds = new Set(prev.exEds);
+          exEds.delete(value);
+          return { ...prev, exEds };
         });
       } else if (key === 'p') {
         setFilters((prev) => ({ ...prev, pmin: null, pmax: null }));
@@ -270,8 +325,9 @@ export function App() {
         onRandomBook={handleRandomBook}
         onOpenWishlist={() => setWishOpen(true)}
         onQuickPrice={toggleQuickPrice}
-        onQuickGenre={toggleGenre}
+        onQuickGenre={toggleQuickGenre}
         onRemoveChip={handleRemoveChip}
+        onClearAll={() => clearFilters(true)}
       />
 
       <div className="wrap">
@@ -344,16 +400,8 @@ export function App() {
         publishers={catalog?.publishers ?? []}
         resultCount={filtered.length}
         onClose={() => setFiltersOpen(false)}
-        onToggleGenre={toggleGenre}
-        onTogglePublisher={(ed) => {
-          setFilters((prev) => {
-            const eds = new Set(prev.eds);
-            if (eds.has(ed)) eds.delete(ed);
-            else eds.add(ed);
-            return { ...prev, eds };
-          });
-          setPage(1);
-        }}
+        onToggleGenre={cycleGenre}
+        onTogglePublisher={cyclePublisher}
         onPriceChange={(pmin, pmax) => {
           setFilters((prev) => ({ ...prev, pmin, pmax }));
           setPage(1);
@@ -382,7 +430,9 @@ export function App() {
             ...EMPTY_FILTERS,
             q: author,
             eds: new Set(),
+            exEds: new Set(),
             gens: new Set(),
+            exGens: new Set(),
           });
           setPage(1);
         }}
@@ -392,7 +442,9 @@ export function App() {
           setFilters({
             ...EMPTY_FILTERS,
             eds: new Set([publisher]),
+            exEds: new Set(),
             gens: new Set(),
+            exGens: new Set(),
           });
           setPage(1);
         }}

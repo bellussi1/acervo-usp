@@ -394,6 +394,15 @@ h4 svg {
   color: var(--white);
 }
 
+.qpill.excluded {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: var(--white);
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -406,6 +415,11 @@ h4 svg {
   font-weight: 600;
 }
 
+.chip.exclude {
+  background: var(--danger);
+  color: var(--white);
+}
+
 .chip button {
   border: 0;
   background: transparent;
@@ -414,6 +428,26 @@ h4 svg {
   line-height: 1;
   padding: 2px 6px;
   border-radius: 999px;
+}
+
+.chip-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 999px;
+  background: var(--white);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chip-clear:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+  background: #FEF2F2;
 }
 
 /* grade */
@@ -1149,6 +1183,59 @@ legend {
   margin-left: auto;
   color: var(--mute);
   font-variant-numeric: tabular-nums;
+}
+
+.tri-hint {
+  margin: 0 0 8px;
+  font-size: 13px;
+  color: var(--mute);
+}
+
+.opt-tri {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  font: inherit;
+  color: var(--ink);
+  border-radius: var(--radius-sm);
+  padding: 6px 8px;
+  margin: 0 -8px;
+}
+
+.opt-tri:hover {
+  background: var(--surface-hover);
+}
+
+.tri-box {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 5px;
+  border: 2px solid var(--line);
+  background: var(--white);
+  display: grid;
+  place-items: center;
+  color: var(--white);
+}
+
+.opt-tri:hover .tri-box {
+  border-color: var(--ink);
+}
+
+.opt-tri[data-state='include'] .tri-box {
+  background: var(--ink);
+  border-color: var(--ink);
+}
+
+.opt-tri[data-state='exclude'] .tri-box {
+  background: var(--danger);
+  border-color: var(--danger);
+}
+
+.opt-tri[data-state='exclude'] .tri-label {
+  color: var(--danger);
+  text-decoration: line-through;
 }
 
 .box {

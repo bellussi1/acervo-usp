@@ -111,7 +111,14 @@ export function filterAndSortBooks(
 ): Book[] {
   const words = st.q ? norm(st.q.trim()).split(/\s+/).filter(Boolean) : [];
   const hasFacet =
-    words.length > 0 || st.eds.size > 0 || st.gens.size > 0 || st.onlyPriced || st.pmin != null || st.pmax != null;
+    words.length > 0 ||
+    st.eds.size > 0 ||
+    st.exEds.size > 0 ||
+    st.gens.size > 0 ||
+    st.exGens.size > 0 ||
+    st.onlyPriced ||
+    st.pmin != null ||
+    st.pmax != null;
 
   const filtered = hasFacet
     ? books.filter((x) => {
@@ -119,7 +126,9 @@ export function filterAndSortBooks(
           if (!x.k.includes(w)) return false;
         }
         if (st.eds.size && !st.eds.has(x.e)) return false;
+        if (st.exEds.size && st.exEds.has(x.e)) return false;
         if (st.gens.size && !st.gens.has(x.g)) return false;
+        if (st.exGens.size && st.exGens.has(x.g)) return false;
         if (st.onlyPriced && x.p == null) return false;
         if (st.pmin != null && (x.p == null || x.p < st.pmin)) return false;
         if (st.pmax != null && (x.p == null || x.p > st.pmax)) return false;
