@@ -43,6 +43,76 @@ export function Footer() {
 
   return (
     <footer className="wrap foot">
+      <section className="foot-funnel" aria-labelledby="funnel-heading">
+        <div className="funnel-head">
+          <span className="funnel-kicker">Feito por Enzo Bellussi</span>
+          <h2 id="funnel-heading">Gostou do catálogo? Conheça mais do meu trabalho</h2>
+          <p className="funnel-sub">
+            Projetos independentes, gratuitos e abertos para quem gosta de ler, pesquisar e explorar ideias.
+          </p>
+        </div>
+
+        <div className="foot-cards">
+          <a
+            className="promo-card promo-card-primary"
+            href="https://atlas.bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=footer_card_atlas"
+            target="_blank"
+            rel="noopener"
+            onClick={() => trackEvent('promo', 'atlas')}
+          >
+            <img
+              className="promo-img"
+              src="./promo-atlas.png"
+              alt="ATLAS - Enciclopédia de história, política, economia e sociedade"
+              width={1200}
+              height={630}
+              loading="lazy"
+            />
+            <div className="promo-body">
+              <span className="promo-tag promo-tag-hot">Enciclopédia gratuita</span>
+              <h3>ATLAS</h3>
+              <p>
+                Para continuar pesquisando depois da feira: verbetes gratuitos de história, política, economia e
+                sociedade com grafo de conexões, leituras e mapa-múndi histórico.
+              </p>
+              <span className="promo-cta promo-cta-primary">
+                Explorar o ATLAS
+                <IconArrowRight size={16} className="promo-arrow" />
+              </span>
+            </div>
+          </a>
+
+          <a
+            className="promo-card"
+            href="https://bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=footer_card_portfolio"
+            target="_blank"
+            rel="noopener"
+            onClick={() => trackEvent('promo', 'portfolio')}
+          >
+            <img
+              className="promo-img"
+              src="./promo-portfolio.png"
+              alt="Enzo Bellussi - Portfólio de engenharia front-end"
+              width={1200}
+              height={630}
+              loading="lazy"
+            />
+            <div className="promo-body">
+              <span className="promo-tag">Portfólio · Front-end</span>
+              <h3>Enzo Bellussi</h3>
+              <p>
+                Criador do Acervo USP. Veja outros projetos abertos, ferramentas para leitura, estudos de engenharia
+                front-end e como entrar em contato.
+              </p>
+              <span className="promo-cta">
+                Ver portfólio e projetos
+                <IconArrowRight size={16} className="promo-arrow" />
+              </span>
+            </div>
+          </a>
+        </div>
+      </section>
+
       <section className="faq" aria-labelledby="faq-heading">
         <h2 id="faq-heading">Perguntas frequentes sobre a 28ª Festa do Livro da USP</h2>
         <div className="faq-list">
@@ -79,63 +149,6 @@ export function Footer() {
           })}
         </div>
       </section>
-
-      <div className="foot-cards">
-        <a
-          className="promo-card"
-          href="https://atlas.bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=footer_card_atlas"
-          target="_blank"
-          rel="noopener"
-          onClick={() => trackEvent('promo', 'atlas')}
-        >
-          <img
-            className="promo-img"
-            src="./promo-atlas.png"
-            alt="ATLAS - Enciclopédia de história, política, economia e sociedade"
-            width={1200}
-            height={630}
-            loading="lazy"
-          />
-          <div className="promo-body">
-            <h2>ATLAS</h2>
-            <p>
-              Enciclopédia gratuita de história, política, economia e sociedade com verbetes,
-              leituras, grafo de conexões e mapa-múndi histórico.
-            </p>
-            <span className="promo-link">
-              Abrir atlas.bellussi.dev
-              <IconArrowRight size={16} />
-            </span>
-          </div>
-        </a>
-
-        <a
-          className="promo-card"
-          href="https://bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=footer_card_portfolio"
-          target="_blank"
-          rel="noopener"
-          onClick={() => trackEvent('promo', 'portfolio')}
-        >
-          <img
-            className="promo-img"
-            src="./promo-portfolio.png"
-            alt="Enzo Bellussi - Portfólio de engenharia front-end"
-            width={1200}
-            height={630}
-            loading="lazy"
-          />
-          <div className="promo-body">
-            <h2>Enzo Bellussi</h2>
-            <p>
-              Outros projetos abertos, ferramentas para leitura e portfólio de engenharia front-end.
-            </p>
-            <span className="promo-link">
-              Ver bellussi.dev
-              <IconArrowRight size={16} />
-            </span>
-          </div>
-        </a>
-      </div>
 
       <div className="foot-open">
         <div className="foot-open-copy">
