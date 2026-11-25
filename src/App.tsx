@@ -54,6 +54,7 @@ export function App() {
 
   const [toastMsg, setToastMsg] = useState('');
   const [toastVisible, setToastVisible] = useState(false);
+  const [exportingPdf, setExportingPdf] = useState(false);
   const toastTimer = useRef<number | null>(null);
 
   const notify = useCallback((msg: string) => {
@@ -379,6 +380,7 @@ export function App() {
         budget={budget}
         totals={totals}
         pendingShare={pendingShare}
+        exportingPdf={exportingPdf}
         onClose={() => setWishOpen(false)}
         onToggleWish={toggleWish}
         onToggleGot={toggleGot}
@@ -394,13 +396,18 @@ export function App() {
           const ok = await copyWishlistLink(wish);
           notify(ok ? 'Link da lista copiado' : 'Não deu para copiar o link');
         }}
-        onExportPdf={() => {
+        onExportPdf={async () => {
           if (!wish.size) {
             notify('Sua lista está vazia');
             return;
           }
-          if (exportWishlistPdf(wish, got, totals, budget)) {
-            notify('Escolha "Salvar como PDF" na janela de impressão');
+          if (exportingPdf) return;
+          setExportingPdf(true);
+          try {
+            const ok = await exportWishlistPdf(wish, got, totals, budget);
+            notify(ok ? 'PDF baixado.' : 'Não deu para gerar o PDF.');
+          } finally {
+            setExportingPdf(false);
           }
         }}
         onClearWish={() => {

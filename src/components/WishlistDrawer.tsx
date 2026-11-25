@@ -10,6 +10,7 @@ interface WishlistDrawerProps {
   budget: number;
   totals: WishTotals;
   pendingShare: string[] | null;
+  exportingPdf?: boolean;
   onClose: () => void;
   onToggleWish: (id: string) => void;
   onToggleGot: (id: string, checked: boolean) => void;
@@ -28,6 +29,7 @@ export function WishlistDrawer({
   budget,
   totals,
   pendingShare,
+  exportingPdf = false,
   onClose,
   onToggleWish,
   onToggleGot,
@@ -212,8 +214,14 @@ export function WishlistDrawer({
           <button className="btn" id="wLink" type="button" disabled={!wish.size} onClick={onCopyLink}>
             Copiar link
           </button>
-          <button className="btn ink" id="wPdf" type="button" disabled={!wish.size} onClick={onExportPdf}>
-            Salvar em PDF
+          <button
+            className="btn ink"
+            id="wPdf"
+            type="button"
+            disabled={!wish.size || exportingPdf}
+            onClick={onExportPdf}
+          >
+            {exportingPdf ? 'Gerando PDF...' : 'Baixar PDF'}
           </button>
           <button className="btn" id="wClear" type="button" disabled={!wish.size} onClick={onClearWish}>
             Esvaziar

@@ -1,5 +1,5 @@
 import type { WishItem, WishTotals } from '../types';
-import { brl, escHtml, plural } from './format';
+import { brl, plural } from './format';
 
 function groupWishlistByPublisher(wish: Map<string, WishItem>): [string, [string, WishItem][]][] {
   const byEd: Record<string, [string, WishItem][]> = {};
@@ -9,6 +9,32 @@ function groupWishlistByPublisher(wish: Map<string, WishItem>): [string, [string
   return Object.keys(byEd)
     .sort((a, b) => a.localeCompare(b, 'pt'))
     .map((ed) => [ed, byEd[ed].sort((a, b) => a[1].t.localeCompare(b[1].t, 'pt'))]);
+}
+
+async function copyToClipboard(text: string): Promise<boolean> {
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {
+    // Fallback below for restricted mobile webviews
+  }
+  try {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px;opacity:0';
+    document.body.appendChild(ta);
+    ta.focus();
+    ta.select();
+    ta.setSelectionRange(0, text.length);
+    const ok = document.execCommand('copy');
+    ta.remove();
+    return ok;
+  } catch {
+    return false;
+  }
 }
 
 export async function copyWishlistText(
@@ -29,95 +55,186 @@ export async function copyWishlistText(
     }
   }
   text += `\nTotal: ${brl(totals.p)} (${plural(wish.size, 'livro', 'livros')})\n`;
-  try {
-    await navigator.clipboard.writeText(text);
-    return true;
-  } catch {
-    return false;
-  }
+  return copyToClipboard(text);
 }
 
 export async function copyWishlistLink(wish: Map<string, WishItem>): Promise<boolean> {
   if (!wish.size) return false;
   const url = `${location.origin}${location.pathname}#lista=${encodeURIComponent([...wish.keys()].join(','))}`;
-  try {
-    await navigator.clipboard.writeText(url);
-    return true;
-  } catch {
-    return false;
-  }
+  return copyToClipboard(url);
 }
 
-export function exportWishlistPdf(
+export async function exportWishlistPdf(
   wish: Map<string, WishItem>,
   got: Set<string>,
   totals: WishTotals,
   budget: number,
-): boolean {
+): Promise<boolean> {
   if (!wish.size) return false;
-  const groups = groupWishlistByPublisher(wish);
-  const hoje = new Date().toLocaleDateString('pt-BR');
+  try {
+    const { jsPDF } = await import('jspdf');
+    const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+    const pageW = 210;
+    const margin = 14;
+    const contentW = pageW - margin * 2;
+    const groups = groupWishlistByPublisher(wish);
+    const hoje = new Date().toLocaleDateString('pt-BR');
 
-  let rows = '';
-  for (const [ed, list] of groups) {
-    const sub = list.reduce((sum, [, x]) => sum + (x.p || 0), 0);
-    rows += `<section><h2>${escHtml(ed)}<span>${plural(list.length, 'livro', 'livros')}, ${brl(sub)}</span></h2><table>`;
-    for (const [id, x] of list) {
-      const checked = got.has(id);
-      const oldPrice = x.c && x.p != null && x.c !== x.p ? `<s>${brl(x.c)}</s> ` : '';
-      const finalPrice = x.p != null ? brl(x.p) : 'sem preço';
-      rows += `<tr${checked ? ' class="got"' : ''}><td class="ck">${checked ? '✓' : ''}</td><td><b>${escHtml(x.t)}</b>${x.a ? `<br><small>${escHtml(x.a)}</small>` : ''}</td><td class="n">${oldPrice}<b>${finalPrice}</b></td></tr>`;
+    const drawPageChrome = (pageNum: number) => {
+      // Top 3-color Festa strip
+      const segW = pageW / 3;
+      doc.setFillColor(216, 0, 115);
+      doc.rect(0, 0, segW, 3, 'F');
+      doc.setFillColor(217, 85, 0);
+      doc.rect(segW, 0, segW, 3, 'F');
+      doc.setFillColor(255, 240, 138);
+      doc.rect(segW * 2, 0, segW + 1, 3, 'F');
+
+      // Footer on every page
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.setTextColor(99, 83, 76);
+      doc.text(
+        'acervousp.bellussi.dev - Projeto independente, sem vínculo com a USP/Edusp. Confira o preço no estande.',
+        margin,
+        288,
+      );
+      doc.text(`Pág. ${pageNum}`, pageW - margin, 288, { align: 'right' });
+    };
+
+    let pageNum = 1;
+    drawPageChrome(pageNum);
+    let y = 14;
+
+    const ensureSpace = (neededMm: number) => {
+      if (y + neededMm <= 272) return;
+      doc.addPage();
+      pageNum += 1;
+      drawPageChrome(pageNum);
+      y = 14;
+    };
+
+    // Header
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(19);
+    doc.setTextColor(46, 28, 23);
+    doc.text('Minha lista - 28ª Festa do Livro da USP', margin, y);
+    y += 6;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(10);
+    doc.setTextColor(99, 83, 76);
+    doc.text(`25 a 29 de novembro de 2026 · Gerada em ${hoje}`, margin, y);
+    y += 6;
+
+    // Summary banner
+    const budNote =
+      budget > 0
+        ? ` Orçamento: ${brl(budget)}${
+            totals.p > budget
+              ? ` (passou ${brl(totals.p - budget)})`
+              : ` (sobra ${brl(budget - totals.p)})`
+          }.`
+        : '';
+    const unpricedNote = totals.np ? ` ${plural(totals.np, 'livro sem preço', 'livros sem preço')}.` : '';
+    const sumDetail = `${plural(wish.size, 'livro', 'livros')}. Sem desconto: ${brl(totals.c)}. Economia: ${brl(totals.c - totals.p)}.${unpricedNote}${budNote}`;
+    const detailLines = doc.splitTextToSize(sumDetail, contentW - 50) as string[];
+    const boxH = Math.max(14, 7 + detailLines.length * 4.5);
+
+    doc.setFillColor(255, 240, 138);
+    doc.roundedRect(margin, y, contentW, boxH, 2, 2, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(17);
+    doc.setTextColor(46, 28, 23);
+    doc.text(brl(totals.p), margin + 4, y + 9.5);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.text(detailLines, margin + 44, y + 6.5);
+    y += boxH + 7;
+
+    // Groups by publisher
+    for (const [ed, list] of groups) {
+      const sub = list.reduce((sum, [, x]) => sum + (x.p || 0), 0);
+      ensureSpace(16);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(12);
+      doc.setTextColor(46, 28, 23);
+      doc.text(ed, margin, y);
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(9.5);
+      doc.setTextColor(99, 83, 76);
+      doc.text(`${plural(list.length, 'livro', 'livros')}, ${brl(sub)}`, pageW - margin, y, {
+        align: 'right',
+      });
+      y += 2;
+      doc.setDrawColor(46, 28, 23);
+      doc.setLineWidth(0.5);
+      doc.line(margin, y, pageW - margin, y);
+      y += 4.5;
+
+      for (const [id, x] of list) {
+        const checked = got.has(id);
+        const titleW = contentW - 36;
+        const titleLines = doc.splitTextToSize(x.t, titleW) as string[];
+        const authorLines = x.a ? (doc.splitTextToSize(x.a, titleW) as string[]) : [];
+        const rowH = Math.max(8, titleLines.length * 4.3 + authorLines.length * 3.8 + 2.5);
+        ensureSpace(rowH + 2);
+
+        // Vector checkbox square
+        doc.setDrawColor(46, 28, 23);
+        doc.setLineWidth(0.4);
+        doc.rect(margin, y - 3.2, 3.6, 3.6);
+        if (checked) {
+          doc.setLineWidth(0.55);
+          doc.line(margin + 0.7, y - 1.4, margin + 1.5, y - 0.3);
+          doc.line(margin + 1.5, y - 0.3, margin + 3.0, y - 2.6);
+        }
+
+        // Title + Author
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        if (checked) doc.setTextColor(140, 124, 117);
+        else doc.setTextColor(46, 28, 23);
+        doc.text(titleLines, margin + 6.5, y);
+
+        let textBottom = y + (titleLines.length - 1) * 4.3;
+        if (authorLines.length) {
+          textBottom += 4.0;
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8.5);
+          doc.setTextColor(99, 83, 76);
+          doc.text(authorLines, margin + 6.5, textBottom);
+        }
+
+        // Price column
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        if (checked) doc.setTextColor(140, 124, 117);
+        else doc.setTextColor(46, 28, 23);
+        doc.text(x.p != null ? brl(x.p) : 'Sem preço', pageW - margin, y, { align: 'right' });
+
+        if (x.c != null && x.p != null && x.c !== x.p) {
+          doc.setFont('helvetica', 'normal');
+          doc.setFontSize(8);
+          doc.setTextColor(140, 124, 117);
+          doc.text(`de ${brl(x.c)}`, pageW - margin, y + 3.8, { align: 'right' });
+        }
+
+        const lineY = Math.max(textBottom, y + (x.c != null && x.p != null && x.c !== x.p ? 4 : 0)) + 2.5;
+        doc.setDrawColor(229, 220, 212);
+        doc.setLineWidth(0.25);
+        doc.line(margin, lineY, pageW - margin, lineY);
+        y = lineY + 4.2;
+      }
+      y += 2;
     }
-    rows += '</table></section>';
-  }
 
-  const budNote =
-    budget > 0
-      ? ` Orçamento: ${brl(budget)}${totals.p > budget ? ` (passou ${brl(totals.p - budget)})` : ` (sobra ${brl(budget - totals.p)})`}.`
-      : '';
-  const unpricedNote = totals.np ? ` ${plural(totals.np, 'livro sem preço', 'livros sem preço')}.` : '';
-
-  const html =
-    '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Minha lista - Festa do Livro da USP 2026</title>' +
-    '<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@400;600;700&display=swap" rel="stylesheet">' +
-    '<style>@page{size:A4;margin:14mm}*{box-sizing:border-box}body{font:11pt/1.35 system-ui,sans-serif;color:#2E1C17;margin:0}' +
-    'h1{font:700 22pt/1.1 "Zilla Slab",Georgia,serif;margin:0}.sub{color:#63534C;margin:4px 0 12px}' +
-    '.tot{display:flex;gap:16px;align-items:baseline;background:#FFF08A;padding:12px 16px;border-radius:4px;margin-bottom:16px}.tot b{font:700 20pt "Zilla Slab",Georgia,serif}' +
-    'h2{font:700 13pt "Zilla Slab",Georgia,serif;margin:16px 0 4px;display:flex;justify-content:space-between;border-bottom:2px solid #2E1C17;padding-bottom:4px}h2 span{font:400 9.5pt system-ui,sans-serif;color:#63534C}' +
-    'section{break-inside:avoid-page}table{width:100%;border-collapse:collapse}td{padding:6px 4px;border-bottom:1px solid #E5DCD4;vertical-align:top}tr{break-inside:avoid}' +
-    'td.ck{width:20px;font-weight:700;text-align:center}tr:not(.got) td.ck:before{content:"";display:inline-block;width:12px;height:12px;border:1.5px solid #2E1C17;border-radius:2px;margin-top:2px}' +
-    'tr.got td{opacity:.55}tr.got td b{text-decoration:line-through}' +
-    'td b{font-family:"Zilla Slab",Georgia,serif;font-weight:600}small{color:#63534C}td.n{text-align:right;white-space:nowrap}s{color:#8C7C75;font-size:9pt}' +
-    '.foot{margin-top:16px;color:#63534C;font-size:8.5pt}</style></head><body>' +
-    `<h1>Minha lista da Festa do Livro da USP</h1><p class="sub">28ª edição, 25 a 29 de novembro de 2026. Gerada em ${hoje}.</p>` +
-    `<div class="tot"><b>${brl(totals.p)}</b><span>${plural(wish.size, 'livro', 'livros')}. Sem desconto: ${brl(totals.c)}. Economia: ${brl(totals.c - totals.p)}.${unpricedNote}${budNote}</span></div>` +
-    `${rows}<p class="foot">Projeto independente, sem vínculo com a USP/Edusp. Preços conforme as listas das editoras; confira no estande antes de pagar. acervousp.bellussi.dev</p></body></html>`;
-
-  const frame = document.createElement('iframe');
-  frame.setAttribute('aria-hidden', 'true');
-  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0';
-  document.body.appendChild(frame);
-
-  const doc = frame.contentWindow?.document;
-  if (!doc) {
-    frame.remove();
+    doc.save('lista-festa-do-livro-usp-2026.pdf');
+    return true;
+  } catch {
     return false;
   }
-  doc.open();
-  doc.write(html);
-  doc.close();
-
-  const triggerPrint = () => {
-    try {
-      frame.contentWindow?.focus();
-      frame.contentWindow?.print();
-    } finally {
-      window.setTimeout(() => frame.remove(), 60000);
-    }
-  };
-  const ready = doc.fonts ? doc.fonts.ready : Promise.resolve();
-  Promise.race([ready, new Promise((resolve) => window.setTimeout(resolve, 1500))]).then(() =>
-    window.setTimeout(triggerPrint, 150),
-  );
-  return true;
 }
