@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { IconArrowRight, IconChevronDown } from './Icons';
+import { IconArrowRight, IconChevronDown, IconGithub, IconShield } from './Icons';
 
 const FAQ_ITEMS = [
   {
@@ -131,6 +131,28 @@ export function Footer() {
               <IconArrowRight size={16} />
             </span>
           </div>
+        </a>
+      </div>
+
+      <div className="foot-open">
+        <div className="foot-open-copy">
+          <IconShield size={20} className="open-ico" />
+          <div>
+            <strong>Código aberto, livre e seguro.</strong>
+            <p>
+              Sua lista e seu orçamento ficam salvos apenas no seu aparelho. Não pedimos cadastro, não usamos cookies e
+              não armazenamos dados pessoais.
+            </p>
+          </div>
+        </div>
+        <a
+          className="btn"
+          href="https://github.com/bellussi1/acervo-usp"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <IconGithub size={18} />
+          Ver código no GitHub
         </a>
       </div>
 

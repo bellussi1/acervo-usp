@@ -988,6 +988,53 @@ main {
   gap: 6px;
 }
 
+.foot-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  background: var(--white);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+
+.foot-open-copy {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: 1;
+  min-width: 240px;
+}
+
+.open-ico {
+  color: var(--ink);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.foot-open strong {
+  display: block;
+  color: var(--ink);
+  font-family: var(--slab);
+  font-size: 16px;
+  line-height: 1.25;
+}
+
+.foot-open p {
+  margin: 4px 0 0;
+  color: var(--mute);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.foot-open .btn {
+  text-decoration: none;
+  color: var(--ink);
+}
+
 .foot-legal {
   border-top: 1px solid var(--line);
   padding-top: 16px;
@@ -1655,6 +1702,12 @@ dialog.modal {
   }
   .foot-cards {
     grid-template-columns: 1fr;
+  }
+  .foot-open {
+    padding: 16px;
+  }
+  .foot-open .btn {
+    width: 100%;
   }
   dialog,
   dialog.modal {
