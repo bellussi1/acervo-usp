@@ -19,7 +19,7 @@ export const Header = memo(function Header({
 }: HeaderProps) {
   const lead = loaded
     ? `${bookCount.toLocaleString('pt-BR')} livros de ${publisherCount} editoras participantes (25 a 29 de novembro de 2026). Preços com 50% de desconto.`
-    : 'Carregando catálogo completo da 28ª edição (25 a 29 de novembro de 2026). Preços com 50% de desconto.';
+    : 'Listas de preço das editoras da 28ª edição (25 a 29 de novembro de 2026). Preços com 50% de desconto.';
 
   return (
     <header className="site-header">
