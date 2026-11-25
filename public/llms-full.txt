@@ -9,13 +9,13 @@
 - **Datas**: 25 a 29 de novembro de 2026
 - **Local**: Cidade Universitária Armando de Salles Oliveira (Campus Butantã, USP), São Paulo - SP
 - **Desconto mínimo obrigatório na feira**: 50% sobre o preço de capa
-- **Total de livros indexados**: 35.821
-- **Editoras participantes no catálogo**: 180
-- **Livros com preço informado na origem**: 35.371
+- **Total de livros indexados**: 35.939
+- **Editoras participantes no catálogo**: 181
+- **Livros com preço informado na origem**: 35.489
 - **Livros até R$ 20.00 (com desconto)**: 4.791
-- **Livros até R$ 35.00 (com desconto)**: 19.442
+- **Livros até R$ 35.00 (com desconto)**: 19.513
 - **Preço mediano com desconto**: R$ 34,50
-- **Preço médio com desconto**: R$ 42,88
+- **Preço médio com desconto**: R$ 42,86
 
 ## Como consultar o catálogo por URL ou JSON
 
@@ -25,23 +25,23 @@
 
 ## Distribuição por gênero (classificação automática)
 
-- Sem classificação: 6.714 livros
-- Literatura: 4.217 livros
-- Infantil e Juvenil: 3.535 livros
-- Romance e Ficção: 2.519 livros
+- Sem classificação: 6.717 livros
+- Literatura: 4.233 livros
+- Infantil e Juvenil: 3.551 livros
+- Romance e Ficção: 2.575 livros
 - Fotografia e Artes Visuais: 2.019 livros
 - Linguística e Letras: 1.811 livros
 - Sociologia e Antropologia: 1.578 livros
-- Psicologia e Psicanálise: 1.500 livros
+- Psicologia e Psicanálise: 1.510 livros
 - História: 1.424 livros
 - Educação: 1.411 livros
 - Quadrinhos e HQ: 1.378 livros
 - Filosofia: 1.225 livros
-- Ciências e Tecnologia: 1.092 livros
-- Política: 1.089 livros
+- Ciências e Tecnologia: 1.096 livros
+- Política: 1.091 livros
 - Religião e Espiritualidade: 814 livros
-- Biografias e Memórias: 695 livros
-- Economia e Negócios: 577 livros
+- Biografias e Memórias: 704 livros
+- Economia e Negócios: 579 livros
 - Saúde e Medicina: 526 livros
 - Poesia: 505 livros
 - Teatro e Cinema: 390 livros
@@ -89,7 +89,7 @@
 A 28ª Festa do Livro da USP acontece de 25 a 29 de novembro de 2026, na Cidade Universitária da USP (Campus Butantã), em São Paulo - SP.
 
 ### Quantos livros e editoras estão no catálogo?
-O catálogo reúne 35.821 livros de 180 editoras participantes que publicaram lista oficial para a 28ª edição, incluindo o catálogo da Companhia das Letras e selos como Zahar e Penguin-Companhia.
+O catálogo reúne 35.939 livros de 181 editoras participantes que publicaram lista oficial para a 28ª edição, incluindo o catálogo da Companhia das Letras e selos como Zahar e Penguin-Companhia.
 
 ### Os preços exibidos já estão com os 50% de desconto?
 Sim. Todos os valores exibidos já consideram o desconto mínimo de 50% publicado pelas editoras nas listas oficiais, além do preço cheio de capa riscado quando informado.
