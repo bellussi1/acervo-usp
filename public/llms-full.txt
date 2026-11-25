@@ -9,13 +9,13 @@
 - **Datas**: 25 a 29 de novembro de 2026
 - **Local**: Cidade Universitária Armando de Salles Oliveira (Campus Butantã, USP), São Paulo - SP
 - **Desconto mínimo obrigatório na feira**: 50% sobre o preço de capa
-- **Total de livros indexados**: 35.807
+- **Total de livros indexados**: 35.821
 - **Editoras participantes no catálogo**: 180
-- **Livros com preço informado na origem**: 35.028
-- **Livros até R$ 20.00 (com desconto)**: 4.797
-- **Livros até R$ 35.00 (com desconto)**: 19.292
-- **Preço mediano com desconto**: R$ 34,45
-- **Preço médio com desconto**: R$ 42,89
+- **Livros com preço informado na origem**: 35.371
+- **Livros até R$ 20.00 (com desconto)**: 4.791
+- **Livros até R$ 35.00 (com desconto)**: 19.442
+- **Preço mediano com desconto**: R$ 34,50
+- **Preço médio com desconto**: R$ 42,88
 
 ## Como consultar o catálogo por URL ou JSON
 
@@ -28,15 +28,15 @@
 - Sem classificação: 6.714 livros
 - Literatura: 4.217 livros
 - Infantil e Juvenil: 3.535 livros
-- Romance e Ficção: 2.510 livros
+- Romance e Ficção: 2.519 livros
 - Fotografia e Artes Visuais: 2.019 livros
 - Linguística e Letras: 1.811 livros
 - Sociologia e Antropologia: 1.578 livros
-- Psicologia e Psicanálise: 1.498 livros
+- Psicologia e Psicanálise: 1.500 livros
 - História: 1.424 livros
 - Educação: 1.411 livros
-- Quadrinhos e HQ: 1.376 livros
-- Filosofia: 1.224 livros
+- Quadrinhos e HQ: 1.378 livros
+- Filosofia: 1.225 livros
 - Ciências e Tecnologia: 1.092 livros
 - Política: 1.089 livros
 - Religião e Espiritualidade: 814 livros
@@ -79,7 +79,7 @@
 - Globo Livros: 379 livros
 - Hucitec: 365 livros
 - Perspectiva: 362 livros
-- Universo dos Livros: 344 livros
+- Universo dos Livros: 358 livros
 - Ateliê Editorial: 321 livros
 - Pallas: 316 livros
 
@@ -89,7 +89,7 @@
 A 28ª Festa do Livro da USP acontece de 25 a 29 de novembro de 2026, na Cidade Universitária da USP (Campus Butantã), em São Paulo - SP.
 
 ### Quantos livros e editoras estão no catálogo?
-O catálogo reúne 35.807 livros de 180 editoras participantes que publicaram lista oficial para a 28ª edição, incluindo o catálogo da Companhia das Letras e selos como Zahar e Penguin-Companhia.
+O catálogo reúne 35.821 livros de 180 editoras participantes que publicaram lista oficial para a 28ª edição, incluindo o catálogo da Companhia das Letras e selos como Zahar e Penguin-Companhia.
 
 ### Os preços exibidos já estão com os 50% de desconto?
 Sim. Todos os valores exibidos já consideram o desconto mínimo de 50% publicado pelas editoras nas listas oficiais, além do preço cheio de capa riscado quando informado.
