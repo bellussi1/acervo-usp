@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { IconArrowRight, IconChevronDown } from './Icons';
 
 const FAQ_ITEMS = [
@@ -28,20 +29,53 @@ const FAQ_ITEMS = [
 ];
 
 export function Footer() {
+  const [openIdx, setOpenIdx] = useState<Set<number>>(() => new Set());
+
+  const toggleFaq = (idx: number) => {
+    setOpenIdx((prev) => {
+      const next = new Set(prev);
+      if (next.has(idx)) next.delete(idx);
+      else next.add(idx);
+      return next;
+    });
+  };
+
   return (
     <footer className="wrap foot">
       <section className="faq" aria-labelledby="faq-heading">
         <h2 id="faq-heading">Perguntas frequentes sobre a 28ª Festa do Livro da USP</h2>
         <div className="faq-list">
-          {FAQ_ITEMS.map((item) => (
-            <details className="faq-item" key={item.q}>
-              <summary>
-                <span>{item.q}</span>
-                <IconChevronDown size={18} className="faq-chev" />
-              </summary>
-              <p>{item.a}</p>
-            </details>
-          ))}
+          {FAQ_ITEMS.map((item, idx) => {
+            const isOpen = openIdx.has(idx);
+            return (
+              <div className="faq-item" data-open={isOpen ? 'true' : 'false'} key={item.q}>
+                <h3 className="faq-q">
+                  <button
+                    type="button"
+                    className="faq-trigger"
+                    id={`faq-btn-${idx}`}
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${idx}`}
+                    onClick={() => toggleFaq(idx)}
+                  >
+                    <span>{item.q}</span>
+                    <IconChevronDown size={18} className="faq-chev" />
+                  </button>
+                </h3>
+                <div
+                  className="faq-panel"
+                  id={`faq-panel-${idx}`}
+                  role="region"
+                  aria-labelledby={`faq-btn-${idx}`}
+                  aria-hidden={!isOpen}
+                >
+                  <div className="faq-panel-inner">
+                    <p>{item.a}</p>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </section>
 

@@ -32,5 +32,3 @@
 /llms-full.txt
   Content-Type: text/markdown; charset=utf-8
   Cache-Control: public, max-age=3600
-/minha-lista/*
-  X-Robots-Tag: noindex, nofollow
