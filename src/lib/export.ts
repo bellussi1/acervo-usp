@@ -91,7 +91,7 @@ export function exportWishlistPdf(
     '.foot{margin-top:16px;color:#63534C;font-size:8.5pt}</style></head><body>' +
     `<h1>Minha lista da Festa do Livro da USP</h1><p class="sub">28ª edição, 25 a 29 de novembro de 2026. Gerada em ${hoje}.</p>` +
     `<div class="tot"><b>${brl(totals.p)}</b><span>${plural(wish.size, 'livro', 'livros')}. Sem desconto: ${brl(totals.c)}. Economia: ${brl(totals.c - totals.p)}.${unpricedNote}${budNote}</span></div>` +
-    `${rows}<p class="foot">Projeto independente, sem vínculo com a USP/Edusp. Preços conforme as listas das editoras; confira no estande antes de pagar. acervousp.bellussi.dev</p></body></html>`;
+    `${rows}<p class="foot">Projeto independente, sem vínculo com a USP/Edusp. Preços conforme as listas das editoras; confira no estande antes de pagar. feirausp.bellussi.dev</p></body></html>`;
 
   const frame = document.createElement('iframe');
   frame.setAttribute('aria-hidden', 'true');
