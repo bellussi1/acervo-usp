@@ -2,7 +2,7 @@ import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'rea
 import type { Book, FilterState, GroupKey, SortKey, ViewMode } from './types';
 import { filterAndSortBooks, loadCatalog, type CatalogIndex } from './lib/catalog';
 import { copyWishlistLink, copyWishlistText, exportWishlistPdf } from './lib/export';
-import { plural } from './lib/format';
+import { brl, plural } from './lib/format';
 import { useWishlist } from './hooks/useWishlist';
 import { Header } from './components/Header';
 import { Toolbar } from './components/Toolbar';
@@ -44,6 +44,7 @@ export function App() {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [wishOpen, setWishOpen] = useState(false);
   const [activeBookId, setActiveBookId] = useState<string | null>(null);
+  const [showTop, setShowTop] = useState(false);
 
   const [toastMsg, setToastMsg] = useState('');
   const [toastVisible, setToastVisible] = useState(false);
@@ -77,6 +78,12 @@ export function App() {
     }, 180);
     return () => window.clearTimeout(t);
   }, [queryInput]);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 700);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   const byId = useMemo(() => catalog?.byId ?? new Map<string, Book>(), [catalog]);
 
@@ -138,6 +145,24 @@ export function App() {
     localStorage.setItem('g-view', next);
   };
 
+  const toggleGenre = (g: string) => {
+    setFilters((prev) => {
+      const gens = new Set(prev.gens);
+      if (gens.has(g)) gens.delete(g);
+      else gens.add(g);
+      return { ...prev, gens };
+    });
+    setPage(1);
+  };
+
+  const toggleQuickPrice = (cap: number) => {
+    setFilters((prev) => {
+      const active = prev.pmin == null && prev.pmax === cap;
+      return { ...prev, pmin: null, pmax: active ? null : cap };
+    });
+    setPage(1);
+  };
+
   const clearFilters = (clearQuery: boolean) => {
     if (clearQuery) setQueryInput('');
     setFilters((prev) => ({
@@ -155,11 +180,8 @@ export function App() {
       setQueryInput('');
       setFilters((prev) => ({ ...prev, q: '' }));
     } else if (key === 'g') {
-      setFilters((prev) => {
-        const gens = new Set(prev.gens);
-        gens.delete(value);
-        return { ...prev, gens };
-      });
+      toggleGenre(value);
+      return;
     } else if (key === 'e') {
       setFilters((prev) => {
         const eds = new Set(prev.eds);
@@ -188,8 +210,15 @@ export function App() {
     if (pick) setActiveBookId(pick.id);
   };
 
+  const scrollToTop = () => {
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
+  };
+
+  const hasDock = wish.size > 0;
+
   return (
-    <>
+    <div className={hasDock ? 'has-dock' : undefined}>
       <Header
         bookCount={catalog?.books.length ?? 0}
         publisherCount={catalog?.publisherCount ?? 0}
@@ -213,6 +242,8 @@ export function App() {
         onViewChange={handleViewChange}
         onRandomBook={handleRandomBook}
         onOpenWishlist={() => setWishOpen(true)}
+        onQuickPrice={toggleQuickPrice}
+        onQuickGenre={toggleGenre}
         onRemoveChip={handleRemoveChip}
       />
 
@@ -272,15 +303,7 @@ export function App() {
         publishers={catalog?.publishers ?? []}
         resultCount={filtered.length}
         onClose={() => setFiltersOpen(false)}
-        onToggleGenre={(g) => {
-          setFilters((prev) => {
-            const gens = new Set(prev.gens);
-            if (gens.has(g)) gens.delete(g);
-            else gens.add(g);
-            return { ...prev, gens };
-          });
-          setPage(1);
-        }}
+        onToggleGenre={toggleGenre}
         onTogglePublisher={(ed) => {
           setFilters((prev) => {
             const eds = new Set(prev.eds);
@@ -374,9 +397,33 @@ export function App() {
         }}
       />
 
+      {showTop ? (
+        <button
+          type="button"
+          className="to-top"
+          aria-label="Voltar ao topo"
+          onClick={scrollToTop}
+        >
+          ↑ Topo
+        </button>
+      ) : null}
+
+      {hasDock ? (
+        <button
+          type="button"
+          className="mobile-dock"
+          onClick={() => setWishOpen(true)}
+        >
+          <span className="dock-left">
+            Minha lista <span className="badge">{wish.size}</span>
+          </span>
+          <strong className="dock-total">{brl(totals.p)}</strong>
+        </button>
+      ) : null}
+
       <div className={`toast${toastVisible ? ' on' : ''}`} id="toast" role="status">
         {toastMsg}
       </div>
-    </>
+    </div>
   );
 }

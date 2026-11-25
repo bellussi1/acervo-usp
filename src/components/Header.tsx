@@ -24,16 +24,28 @@ export function Header({ bookCount, publisherCount, loaded, query, onQueryChange
         <h1>Catálogo da 28ª Festa do Livro da USP</h1>
         <p id="lead">{lead}</p>
         <div className="searchrow">
-          <input
-            className="search"
-            id="q"
-            type="search"
-            placeholder="Título, autor, editora, selo ou ISBN"
-            aria-label="Buscar livros"
-            autoComplete="off"
-            value={query}
-            onChange={(e) => onQueryChange(e.target.value)}
-          />
+          <div className="search-wrap">
+            <input
+              className="search"
+              id="q"
+              type="search"
+              placeholder="Título, autor, editora, selo ou ISBN"
+              aria-label="Buscar livros"
+              autoComplete="off"
+              value={query}
+              onChange={(e) => onQueryChange(e.target.value)}
+            />
+            {query ? (
+              <button
+                type="button"
+                className="search-clear"
+                aria-label="Limpar busca"
+                onClick={() => onQueryChange('')}
+              >
+                ×
+              </button>
+            ) : null}
+          </div>
         </div>
       </div>
     </div>

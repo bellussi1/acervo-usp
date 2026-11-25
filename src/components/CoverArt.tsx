@@ -4,10 +4,19 @@ import { coverUrl } from '../lib/format';
 interface CoverArtProps {
   isbn: string;
   title: string;
+  publisher?: string;
   showPlaceholder?: boolean;
 }
 
-export function CoverArt({ isbn, title, showPlaceholder = true }: CoverArtProps) {
+function clothTone(title: string): number {
+  let hash = 0;
+  for (let i = 0; i < title.length; i++) {
+    hash = (hash * 31 + title.charCodeAt(i)) | 0;
+  }
+  return Math.abs(hash) % 4;
+}
+
+export function CoverArt({ isbn, title, publisher, showPlaceholder = true }: CoverArtProps) {
   const [failed, setFailed] = useState(false);
   const url = coverUrl(isbn);
 
@@ -16,7 +25,14 @@ export function CoverArt({ isbn, title, showPlaceholder = true }: CoverArtProps)
   }, [isbn]);
 
   if (!url || failed) {
-    return showPlaceholder ? <span className="ph">{title}</span> : null;
+    if (!showPlaceholder) return null;
+    const tone = clothTone(title);
+    return (
+      <div className={`ph ph-book cloth-${tone}`}>
+        <span className="ph-title">{title}</span>
+        {publisher ? <span className="ph-pub">{publisher}</span> : null}
+      </div>
+    );
   }
 
   return (

@@ -71,6 +71,7 @@ export function WishlistDrawer({
       }}
     >
       <div className="panel">
+        <div className="sheet-handle" aria-hidden="true" />
         <div className="ph-head">
           <h2 id="tW">Minha lista</h2>
           <button className="btn" type="button" onClick={onClose}>

@@ -50,6 +50,7 @@ export function BookModal({
       }}
     >
       <div className="panel">
+        <div className="sheet-handle" aria-hidden="true" />
         <div className="ph-head">
           <h2 id="tB">Ficha do livro</h2>
           <button className="btn" type="button" onClick={onClose}>
@@ -61,7 +62,7 @@ export function BookModal({
             <>
               <div className="db-top">
                 <div className="db-cover">
-                  <CoverArt isbn={book.isbn} title={book.t} />
+                  <CoverArt isbn={book.isbn} title={book.t} publisher={book.e} />
                 </div>
                 <div>
                   <h3 className="db-title">{book.t}</h3>

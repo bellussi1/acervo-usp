@@ -19,8 +19,21 @@ interface ToolbarProps {
   onViewChange: (view: ViewMode) => void;
   onRandomBook: () => void;
   onOpenWishlist: () => void;
+  onQuickPrice: (cap: number) => void;
+  onQuickGenre: (genre: string) => void;
   onRemoveChip: (key: string, value: string) => void;
 }
+
+const QUICK_PRICES = [20, 35];
+const QUICK_GENRES = [
+  'Literatura',
+  'Política',
+  'História',
+  'Filosofia',
+  'Economia e Negócios',
+  'Infantil e Juvenil',
+  'Quadrinhos e HQ',
+];
 
 export function Toolbar({
   queryText,
@@ -34,6 +47,8 @@ export function Toolbar({
   onViewChange,
   onRandomBook,
   onOpenWishlist,
+  onQuickPrice,
+  onQuickGenre,
   onRemoveChip,
 }: ToolbarProps) {
   const activeCount =
@@ -134,6 +149,40 @@ export function Toolbar({
           ) : null}
         </button>
       </div>
+
+      <div className="wrap">
+        <div className="quick-strip" role="group" aria-label="Atalhos de filtro">
+          {QUICK_PRICES.map((cap) => {
+            const on = filters.pmin == null && filters.pmax === cap;
+            return (
+              <button
+                key={cap}
+                type="button"
+                className="qpill"
+                aria-pressed={on}
+                onClick={() => onQuickPrice(cap)}
+              >
+                Até R$ {cap}
+              </button>
+            );
+          })}
+          {QUICK_GENRES.map((genre) => {
+            const on = filters.gens.has(genre);
+            return (
+              <button
+                key={genre}
+                type="button"
+                className="qpill"
+                aria-pressed={on}
+                onClick={() => onQuickGenre(genre)}
+              >
+                {genre}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="wrap">
         <div className="chips" id="chips">
           {chips.map((c) => (
