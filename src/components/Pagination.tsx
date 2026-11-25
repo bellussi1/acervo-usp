@@ -1,10 +1,11 @@
 interface PaginationProps {
   page: number;
   pages: number;
+  position?: 'top' | 'bottom';
   onPageChange: (nextPage: number) => void;
 }
 
-export function Pagination({ page, pages, onPageChange }: PaginationProps) {
+export function Pagination({ page, pages, position = 'bottom', onPageChange }: PaginationProps) {
   if (pages <= 1) return null;
 
   const visible = [...new Set([1, pages, page - 1, page, page + 1].filter((p) => p >= 1 && p <= pages))].sort(
@@ -20,7 +21,11 @@ export function Pagination({ page, pages, onPageChange }: PaginationProps) {
   }
 
   return (
-    <nav className="pager" id="pager" aria-label="Páginas">
+    <nav
+      className={position === 'top' ? 'pager pager-top' : 'pager'}
+      id={position === 'top' ? 'pagerTop' : 'pager'}
+      aria-label={position === 'top' ? 'Paginação superior' : 'Paginação inferior'}
+    >
       <button
         type="button"
         aria-label="Página anterior"

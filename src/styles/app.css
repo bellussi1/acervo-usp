@@ -517,6 +517,10 @@ main {
   margin: 32px 0 0;
 }
 
+.pager-top {
+  margin: 16px 0 0;
+}
+
 .pager button {
   min-width: 44px;
   min-height: 44px;
@@ -561,48 +565,79 @@ main {
   font-size: 14px;
 }
 
-.foot-atlas {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
+.foot-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
   gap: 16px;
-  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.promo-card {
+  display: flex;
+  flex-direction: column;
   background: var(--white);
   border: 2px solid var(--ink);
   border-radius: var(--radius-lg);
-  padding: 16px 20px;
-  margin-bottom: 20px;
+  overflow: hidden;
+  text-decoration: none;
+  color: inherit;
 }
 
-.foot-atlas h2 {
+.promo-card:hover {
+  border-color: var(--accent);
+}
+
+.promo-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1200 / 630;
+  object-fit: cover;
+  border-bottom: 2px solid var(--ink);
+}
+
+.promo-body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  flex: 1;
+}
+
+.promo-body h2 {
   font: 700 20px/1.15 var(--slab);
   color: var(--ink);
-  margin: 0 0 4px;
+  margin: 0;
 }
 
-.foot-atlas p {
+.promo-body p {
   margin: 0;
   color: var(--mute);
-  max-width: 58ch;
+  font-size: 14px;
+  line-height: 1.45;
 }
 
-.foot p {
+.promo-link {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.foot-legal {
+  border-top: 1px solid var(--line);
+  padding-top: 16px;
+}
+
+.foot-legal p {
   margin: 0 0 8px;
   max-width: 80ch;
 }
 
-.foot a {
+.foot-legal a {
   color: var(--accent);
   font-weight: 600;
-}
-
-.foot a.btn {
-  text-decoration: none;
-  color: var(--ink);
-}
-
-.foot a.btn.ink {
-  color: var(--white);
 }
 
 /* painéis */
@@ -1172,6 +1207,9 @@ dialog.modal {
     grid-template-columns: 88px 1fr;
     gap: 12px;
   }
+  .foot-cards {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -1194,7 +1232,8 @@ dialog.modal {
   .btn,
   .preset-btn,
   .ed-item,
-  .pager button {
+  .pager button,
+  .promo-card {
     transition: background-color 0.15s ease-out, border-color 0.15s ease-out, color 0.15s ease-out;
   }
   .toast {

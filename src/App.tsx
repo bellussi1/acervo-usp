@@ -217,6 +217,10 @@ export function App() {
       />
 
       <div className="wrap">
+        {!loadError && catalog && filtered.length > 0 ? (
+          <Pagination position="top" page={safePage} pages={pages} onPageChange={(p) => setPage(p)} />
+        ) : null}
+
         <main id="main" className={view === 'list' ? 'list' : undefined}>
           {loadError ? (
             <div className="empty">Não deu para carregar os livros. Recarregue a página.</div>
