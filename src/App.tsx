@@ -378,17 +378,7 @@ export function App() {
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   };
 
-  const showInlineAtlas =
-    !filters.grp &&
-    safePage === 1 &&
-    !filters.q.trim() &&
-    filters.eds.size === 0 &&
-    filters.gens.size === 0 &&
-    filters.exEds.size === 0 &&
-    filters.exGens.size === 0 &&
-    filters.pmin == null &&
-    filters.pmax == null &&
-    !hideInlineAtlas;
+  const showInlineAtlas = !hideInlineAtlas;
 
   const dismissInlineAtlas = () => {
     try {
@@ -398,6 +388,36 @@ export function App() {
     }
     setHideInlineAtlas(true);
   };
+
+  const inlineAtlasBanner = showInlineAtlas ? (
+    <aside className="atlas-inline" role="note" aria-label="Conheça o ATLAS">
+      <div className="atlas-inline-copy">
+        <span className="promo-tag promo-tag-hot">Nota do criador</span>
+        <p>
+          Curtiu o Acervo USP? Também criei o <strong>ATLAS</strong>, minha enciclopédia gratuita de história, política,
+          economia e sociedade.
+        </p>
+      </div>
+      <a
+        className="atlas-inline-cta"
+        href="https://atlas.bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=inline_feed"
+        target="_blank"
+        rel="noopener"
+        onClick={() => trackEvent('promo', 'atlas_inline')}
+      >
+        Conhecer o ATLAS
+        <IconArrowRight size={15} className="promo-arrow" />
+      </a>
+      <button
+        type="button"
+        className="atlas-inline-close"
+        aria-label="Dispensar aviso do ATLAS"
+        onClick={dismissInlineAtlas}
+      >
+        <IconX size={16} />
+      </button>
+    </aside>
+  ) : null;
 
   const hasDock = wish.size > 0;
 
@@ -471,10 +491,13 @@ export function App() {
               </button>
             </div>
           ) : (
-            sections.map((sec) => {
-              const splitFeed = showInlineAtlas && sec.items.length > 12;
+            sections.map((sec, secIdx) => {
+              const splitFeed = showInlineAtlas && !filters.grp && sec.items.length > 12;
               const firstPart = splitFeed ? sec.items.slice(0, 12) : sec.items;
               const secondPart = splitFeed ? sec.items.slice(12) : [];
+              const afterGrid =
+                showInlineAtlas &&
+                ((!filters.grp && sec.items.length <= 12) || (Boolean(filters.grp) && secIdx === 0));
               const renderCard = (book: Book) => (
                 <BookCard
                   key={book.id}
@@ -496,36 +519,9 @@ export function App() {
                     </h2>
                   ) : null}
                   <div className="grid">{firstPart.map(renderCard)}</div>
-                  {splitFeed ? (
-                    <aside className="atlas-inline" role="note" aria-label="Conheça o ATLAS">
-                      <div className="atlas-inline-copy">
-                        <span className="promo-tag promo-tag-hot">Nota do criador</span>
-                        <p>
-                          Curtiu o Acervo USP? Também criei o <strong>ATLAS</strong>, minha enciclopédia gratuita de
-                          história, política, economia e sociedade.
-                        </p>
-                      </div>
-                      <a
-                        className="atlas-inline-cta"
-                        href="https://atlas.bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=inline_feed"
-                        target="_blank"
-                        rel="noopener"
-                        onClick={() => trackEvent('promo', 'atlas_inline')}
-                      >
-                        Conhecer o ATLAS
-                        <IconArrowRight size={15} className="promo-arrow" />
-                      </a>
-                      <button
-                        type="button"
-                        className="atlas-inline-close"
-                        aria-label="Dispensar aviso do ATLAS"
-                        onClick={dismissInlineAtlas}
-                      >
-                        <IconX size={16} />
-                      </button>
-                    </aside>
-                  ) : null}
+                  {splitFeed ? inlineAtlasBanner : null}
                   {secondPart.length ? <div className="grid">{secondPart.map(renderCard)}</div> : null}
+                  {afterGrid ? inlineAtlasBanner : null}
                 </Fragment>
               );
             })
