@@ -82,9 +82,9 @@ export function Footer() {
       <div className="foot-cards">
         <a
           className="promo-card"
-          href="https://atlas.bellussi.dev/"
+          href="https://atlas.bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=footer_card_atlas"
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener"
         >
           <img
             className="promo-img"
@@ -109,9 +109,9 @@ export function Footer() {
 
         <a
           className="promo-card"
-          href="https://bellussi.dev/"
+          href="https://bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=footer_card_portfolio"
           target="_blank"
-          rel="noopener noreferrer"
+          rel="noopener"
         >
           <img
             className="promo-img"
