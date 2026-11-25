@@ -2,7 +2,7 @@ import { Fragment, startTransition, useCallback, useEffect, useMemo, useRef, use
 import type { Book, FilterState, GroupKey, SortKey, ViewMode } from './types';
 import { filterAndSortBooks, loadCatalog, type CatalogIndex } from './lib/catalog';
 import { copyWishlistLink, copyWishlistText, exportWishlistPdf } from './lib/export';
-import { brl, plural } from './lib/format';
+import { brl, norm, plural } from './lib/format';
 import { useWishlist } from './hooks/useWishlist';
 import { Header } from './components/Header';
 import { Toolbar } from './components/Toolbar';
@@ -52,6 +52,10 @@ export function App() {
     if (typeof window === 'undefined') return '';
     return new URLSearchParams(window.location.search).get('q')?.trim() ?? '';
   });
+  const [initialEditora] = useState(() => {
+    if (typeof window === 'undefined') return '';
+    return new URLSearchParams(window.location.search).get('editora')?.trim() ?? '';
+  });
   const [queryInput, setQueryInput] = useState(initialQuery);
   const [filters, setFilters] = useState<FilterState>(() => ({
     ...EMPTY_FILTERS,
@@ -87,7 +91,18 @@ export function App() {
     let alive = true;
     loadCatalog()
       .then((idx) => {
-        if (alive) setCatalog(idx);
+        if (!alive) return;
+        setCatalog(idx);
+        if (initialEditora) {
+          const slug = (s: string) => norm(s).replace(/[^a-z0-9]+/g, '');
+          const wanted = initialEditora.split(',').map(slug).filter(Boolean);
+          const matched = idx.publishers
+            .map(([name]) => name)
+            .filter((name) => wanted.includes(slug(name)));
+          if (matched.length > 0) {
+            setFilters((prev) => ({ ...prev, eds: new Set(matched) }));
+          }
+        }
       })
       .catch(() => {
         if (alive) setLoadError(true);
@@ -95,7 +110,7 @@ export function App() {
     return () => {
       alive = false;
     };
-  }, []);
+  }, [initialEditora]);
 
   useEffect(() => {
     const t = window.setTimeout(() => {

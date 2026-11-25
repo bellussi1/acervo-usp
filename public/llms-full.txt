@@ -9,13 +9,13 @@
 - **Datas**: 25 a 29 de novembro de 2026
 - **Local**: Cidade Universitária Armando de Salles Oliveira (Campus Butantã, USP), São Paulo - SP
 - **Desconto mínimo obrigatório na feira**: 50% sobre o preço de capa
-- **Total de livros indexados**: 31.790
-- **Editoras participantes no catálogo**: 171
-- **Livros com preço informado na origem**: 31.204
+- **Total de livros indexados**: 32.091
+- **Editoras participantes no catálogo**: 172
+- **Livros com preço informado na origem**: 31.505
 - **Livros até R$ 20.00 (com desconto)**: 4.046
-- **Livros até R$ 35.00 (com desconto)**: 16.624
+- **Livros até R$ 35.00 (com desconto)**: 16.776
 - **Preço mediano com desconto**: R$ 34,95
-- **Preço médio com desconto**: R$ 44,08
+- **Preço médio com desconto**: R$ 44,06
 
 ## Como consultar o catálogo por URL ou JSON
 
@@ -26,7 +26,7 @@
 ## Distribuição por gênero (classificação automática)
 
 - Sem classificação: 4.648 livros
-- Literatura: 3.884 livros
+- Literatura: 4.185 livros
 - Infantil e Juvenil: 3.507 livros
 - Romance e Ficção: 2.467 livros
 - Fotografia e Artes Visuais: 1.809 livros
@@ -81,7 +81,7 @@
 - Pallas: 316 livros
 - Catapulta: 313 livros
 - Planeta: 301 livros
-- Sesc SP: 299 livros
+- Martin Claret: 301 livros
 
 ## Perguntas frequentes (FAQ)
 
@@ -89,7 +89,7 @@
 A 28ª Festa do Livro da USP acontece de 25 a 29 de novembro de 2026, na Cidade Universitária da USP (Campus Butantã), em São Paulo - SP.
 
 ### Quantos livros e editoras estão no catálogo?
-O catálogo reúne 31.790 livros de 171 editoras participantes que publicaram lista oficial para a 28ª edição, incluindo o catálogo da Companhia das Letras e selos como Zahar e Penguin-Companhia.
+O catálogo reúne 32.091 livros de 172 editoras participantes que publicaram lista oficial para a 28ª edição, incluindo o catálogo da Companhia das Letras e selos como Zahar e Penguin-Companhia.
 
 ### Os preços exibidos já estão com os 50% de desconto?
 Sim. Todos os valores exibidos já consideram o desconto mínimo de 50% publicado pelas editoras nas listas oficiais, além do preço cheio de capa riscado quando informado.
