@@ -215,6 +215,7 @@ h4 svg {
 }
 
 .stock-notice {
+  max-width: 100%;
   margin: 12px 0 0;
   padding: 10px 14px;
   border: 1.5px solid #E2CE8C;
