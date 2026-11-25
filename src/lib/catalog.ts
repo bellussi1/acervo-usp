@@ -47,6 +47,7 @@ export async function loadCatalog(): Promise<CatalogIndex> {
       ne: norm(r[3]),
       off: r[5] && r[6] != null ? 1 - r[6] / r[5] : -1,
       core,
+      img: r[9] || undefined,
     };
     if (!byId.has(id)) {
       byId.set(id, book);

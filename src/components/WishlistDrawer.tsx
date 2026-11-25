@@ -227,7 +227,7 @@ export function WishlistDrawer({
                               onChange={(e) => onToggleGot(id, e.target.checked)}
                             />
                             <div className="c">
-                              <CoverArt isbn={x.isbn} title={x.t} showPlaceholder={false} />
+                              <CoverArt isbn={x.isbn} title={x.t} img={x.img} showPlaceholder={false} />
                             </div>
                             <div>
                               <h4>{x.t}</h4>

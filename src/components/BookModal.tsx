@@ -69,7 +69,7 @@ export function BookModal({
             <>
               <div className="db-top">
                 <div className="db-cover">
-                  <CoverArt isbn={book.isbn} title={book.t} publisher={book.e} />
+                  <CoverArt isbn={book.isbn} title={book.t} publisher={book.e} img={book.img} />
                 </div>
                 <div>
                   <h3 className="db-title">{book.t}</h3>

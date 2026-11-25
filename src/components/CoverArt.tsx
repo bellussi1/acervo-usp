@@ -5,6 +5,7 @@ interface CoverArtProps {
   isbn: string;
   title: string;
   publisher?: string;
+  img?: string;
   showPlaceholder?: boolean;
 }
 
@@ -16,13 +17,13 @@ function clothTone(title: string): number {
   return Math.abs(hash) % 4;
 }
 
-export function CoverArt({ isbn, title, publisher, showPlaceholder = true }: CoverArtProps) {
+export function CoverArt({ isbn, title, publisher, img, showPlaceholder = true }: CoverArtProps) {
   const [failed, setFailed] = useState(false);
-  const url = coverUrl(isbn);
+  const url = img || coverUrl(isbn);
 
   useEffect(() => {
     setFailed(false);
-  }, [isbn]);
+  }, [isbn, img]);
 
   if (!url || failed) {
     if (!showPlaceholder) return null;

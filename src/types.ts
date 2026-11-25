@@ -8,6 +8,7 @@ export type RawBookRow = [
   preco: number | null,
   genero: string,
   assunto: string,
+  img?: string,
 ];
 
 export interface RawCatalog {
@@ -32,6 +33,7 @@ export interface Book {
   ne: string;
   off: number;
   core: string;
+  img?: string;
 }
 
 export interface WishItem {
@@ -41,6 +43,7 @@ export interface WishItem {
   c: number | null;
   p: number | null;
   isbn: string;
+  img?: string;
 }
 
 export type SortKey = 'titulo' | 'autor' | 'editora' | 'preco' | 'preco-d' | 'desc';

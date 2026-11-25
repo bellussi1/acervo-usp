@@ -33,7 +33,7 @@ export function BookCard({
     return (
       <article className="list-card" data-id={book.id}>
         <div className="list-thumb" onClick={() => onOpenBook(book.id)}>
-          <CoverArt isbn={book.isbn} title={book.t} showPlaceholder={false} />
+          <CoverArt isbn={book.isbn} title={book.t} img={book.img} showPlaceholder={false} />
         </div>
         <div className="meta">
           <h3 className="title">
@@ -82,7 +82,7 @@ export function BookCard({
     <article className="card" data-id={book.id}>
       <div className="cover">
         <div className="art" onClick={() => onOpenBook(book.id)}>
-          <CoverArt isbn={book.isbn} title={book.t} publisher={book.e} />
+          <CoverArt isbn={book.isbn} title={book.t} publisher={book.e} img={book.img} />
         </div>
         {book.p != null ? (
           <div className="price" onClick={() => onOpenBook(book.id)}>

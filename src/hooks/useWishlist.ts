@@ -12,7 +12,9 @@ function readJson<T>(key: string, fallback: T): T {
 }
 
 function toWishItem(book: Book): WishItem {
-  return { t: book.t, a: book.a, e: book.e, c: book.c, p: book.p, isbn: book.isbn };
+  return book.img
+    ? { t: book.t, a: book.a, e: book.e, c: book.c, p: book.p, isbn: book.isbn, img: book.img }
+    : { t: book.t, a: book.a, e: book.e, c: book.c, p: book.p, isbn: book.isbn };
 }
 
 function clearHash() {
