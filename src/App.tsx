@@ -361,8 +361,14 @@ export function App() {
     });
   };
 
+  const handleOpenBook = useCallback((id: string) => {
+    setActiveBookId(id);
+  }, []);
+
   const handlePageChange = (nextPage: number) => {
-    setPage(nextPage);
+    startTransition(() => {
+      setPage(nextPage);
+    });
     document.getElementById('main')?.scrollIntoView({ block: 'start' });
     window.scrollBy(0, -70);
   };
@@ -462,7 +468,12 @@ export function App() {
       <div className="wrap">
         <div className="pager-slot">
           {!loadError && catalog && filtered.length > 0 ? (
-            <Pagination position="top" page={safePage} pages={pages} onPageChange={(p) => setPage(p)} />
+            <Pagination
+              position="top"
+              page={safePage}
+              pages={pages}
+              onPageChange={(p) => startTransition(() => setPage(p))}
+            />
           ) : null}
         </div>
 
@@ -505,7 +516,7 @@ export function App() {
                   view={view}
                   saved={wish.has(book.id)}
                   editionCount={book.core ? catalog?.editionsByTitle.get(book.core)?.length ?? 1 : 1}
-                  onOpenBook={setActiveBookId}
+                  onOpenBook={handleOpenBook}
                   onToggleWish={toggleWish}
                 />
               );

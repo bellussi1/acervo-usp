@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Book, ViewMode } from '../types';
 import { brl } from '../lib/format';
 import { CoverArt } from './CoverArt';
@@ -12,7 +13,7 @@ interface BookCardProps {
   onToggleWish: (id: string) => void;
 }
 
-export function BookCard({
+export const BookCard = memo(function BookCard({
   book,
   view,
   saved,
@@ -116,4 +117,4 @@ export function BookCard({
       </div>
     </article>
   );
-}
+});

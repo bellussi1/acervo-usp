@@ -105,7 +105,9 @@ export function FilterDrawer({
       }}
     >
       <div className="panel">
-        <div className="sheet-handle" aria-hidden="true" />
+        {open ? (
+          <>
+            <div className="sheet-handle" aria-hidden="true" />
         <div className="ph-head">
           <h2 id="tF">Filtros</h2>
           <button className="btn" type="button" onClick={onClose}>
@@ -267,6 +269,8 @@ export function FilterDrawer({
             Ver {plural(resultCount, 'livro', 'livros')}
           </button>
         </div>
+          </>
+        ) : null}
       </div>
     </dialog>
   );

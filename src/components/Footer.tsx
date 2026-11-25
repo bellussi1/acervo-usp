@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { trackEvent } from '../lib/analytics';
 import { IconArrowRight, IconChevronDown, IconGithub, IconShield } from './Icons';
 
@@ -29,7 +29,7 @@ const FAQ_ITEMS = [
   },
 ];
 
-export function Footer() {
+export const Footer = memo(function Footer() {
   const [openIdx, setOpenIdx] = useState<Set<number>>(() => new Set());
 
   const toggleFaq = (idx: number) => {
@@ -194,4 +194,4 @@ export function Footer() {
       </div>
     </footer>
   );
-}
+});

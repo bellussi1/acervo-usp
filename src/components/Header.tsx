@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { trackEvent } from '../lib/analytics';
 import { IconSearch, IconX } from './Icons';
 
@@ -9,10 +10,16 @@ interface HeaderProps {
   onQueryChange: (value: string) => void;
 }
 
-export function Header({ bookCount, publisherCount, loaded, query, onQueryChange }: HeaderProps) {
+export const Header = memo(function Header({
+  bookCount,
+  publisherCount,
+  loaded,
+  query,
+  onQueryChange,
+}: HeaderProps) {
   const lead = loaded
     ? `${bookCount.toLocaleString('pt-BR')} livros de ${publisherCount} editoras participantes (25 a 29 de novembro de 2026). Preços com 50% de desconto.`
-    : 'Listas de preço das editoras da 28ª edição (25 a 29 de novembro de 2026). Preços com 50% de desconto.';
+    : 'Carregando catálogo completo da 28ª edição (25 a 29 de novembro de 2026). Preços com 50% de desconto.';
 
   return (
     <header className="site-header">
@@ -89,4 +96,4 @@ export function Header({ bookCount, publisherCount, loaded, query, onQueryChange
     </div>
     </header>
   );
-}
+});

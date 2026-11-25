@@ -74,10 +74,14 @@ input[type='number'] {
 
 .ink-bg {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 100lvh;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
+  contain: strict;
   opacity: 0.5;
 }
 
@@ -487,6 +491,7 @@ h4 svg {
 /* grade */
 main {
   padding: 16px 0 40px;
+  min-height: 1100px;
 }
 
 .group {
@@ -513,6 +518,8 @@ main {
   display: flex;
   flex-direction: column;
   min-width: 0;
+  content-visibility: auto;
+  contain-intrinsic-size: 184px 360px;
 }
 
 .cover {
@@ -737,6 +744,8 @@ main {
   align-items: center;
   padding: 12px 0;
   border-bottom: 1px solid var(--line);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 112px;
 }
 
 .list-thumb {
@@ -903,6 +912,8 @@ main {
   padding: 24px 0 40px;
   color: var(--mute);
   font-size: 14px;
+  content-visibility: auto;
+  contain-intrinsic-size: auto 760px;
 }
 
 .faq {
@@ -2014,6 +2025,9 @@ dialog.modal {
   .banner {
     border-radius: var(--radius-lg);
     margin-bottom: 16px;
+  }
+  #lead {
+    min-height: 2.8em;
   }
   .searchrow {
     margin-top: 12px;

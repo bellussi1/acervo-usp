@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 type SplatterSize = 'sm' | 'md' | 'lg' | 'xl';
 type SplatterVariant = 0 | 1 | 2 | 3;
 
@@ -287,7 +289,7 @@ function SplatterShape({ spec }: { spec: SplatterSpec }) {
   );
 }
 
-export function InkBackdrop() {
+export const InkBackdrop = memo(function InkBackdrop() {
   return (
     <div className="ink-bg" aria-hidden="true">
       {SPLATTERS.map((spec) => (
@@ -307,4 +309,4 @@ export function InkBackdrop() {
       ))}
     </div>
   );
-}
+});
