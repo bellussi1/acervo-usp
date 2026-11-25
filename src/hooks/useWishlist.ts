@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Book, WishItem, WishTotals } from '../types';
+import { decodeCompactList } from '../lib/export';
 
 function readJson<T>(key: string, fallback: T): T {
   try {
@@ -20,6 +21,7 @@ function clearHash() {
 
 export function useWishlist(
   byId: Map<string, Book>,
+  books: Book[],
   onNotify: (msg: string) => void,
   onOpenDrawer: () => void,
 ) {
@@ -44,16 +46,16 @@ export function useWishlist(
   useEffect(() => {
     if (hashChecked || !byId.size) return;
     setHashChecked(true);
-    if (!location.hash.startsWith('#lista=')) return;
-    const raw = decodeURIComponent(location.hash.slice(7));
-    const uniq = [
-      ...new Set(
-        raw
-          .split(',')
-          .map((s) => s.trim())
-          .filter((id) => byId.has(id)),
-      ),
-    ];
+    let ids: string[] = [];
+    if (location.hash.startsWith('#l=')) {
+      ids = decodeCompactList(location.hash.slice(3), books);
+    } else if (location.hash.startsWith('#lista=')) {
+      const raw = decodeURIComponent(location.hash.slice(7));
+      ids = raw.split(',').map((s) => s.trim());
+    } else {
+      return;
+    }
+    const uniq = [...new Set(ids.filter((id) => byId.has(id)))];
     if (!uniq.length) return;
 
     if (!wish.size) {
@@ -71,7 +73,7 @@ export function useWishlist(
       setPendingShare(uniq);
       onOpenDrawer();
     }
-  }, [byId, hashChecked, onNotify, onOpenDrawer, persistWish, wish]);
+  }, [books, byId, hashChecked, onNotify, onOpenDrawer, persistWish, wish]);
 
   const toggleWish = useCallback(
     (id: string) => {

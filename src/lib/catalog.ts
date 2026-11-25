@@ -4,6 +4,7 @@ import { coreTitle, norm } from './format';
 export interface CatalogIndex {
   books: Book[];
   byId: Map<string, Book>;
+  indexById: Map<string, number>;
   editionsByTitle: Map<string, Book[]>;
   genres: [string, number][];
   publishers: [string, number][];
@@ -18,6 +19,7 @@ export async function loadCatalog(): Promise<CatalogIndex> {
   const raw: RawCatalog = await res.json();
 
   const byId = new Map<string, Book>();
+  const indexById = new Map<string, number>();
   const editionsByTitle = new Map<string, Book[]>();
   const genreCounts: Record<string, number> = {};
   const pubCounts: Record<string, number> = {};
@@ -45,6 +47,7 @@ export async function loadCatalog(): Promise<CatalogIndex> {
     };
     if (!byId.has(id)) {
       byId.set(id, book);
+      indexById.set(id, i);
     }
     if (core) {
       const list = editionsByTitle.get(core);
@@ -79,6 +82,7 @@ export async function loadCatalog(): Promise<CatalogIndex> {
   return {
     books,
     byId,
+    indexById,
     editionsByTitle,
     genres,
     publishers,

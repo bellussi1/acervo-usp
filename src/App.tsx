@@ -106,7 +106,7 @@ export function App() {
     clearWish,
     setBudget,
     handleShareAction,
-  } = useWishlist(byId, notify, () => setWishOpen(true));
+  } = useWishlist(byId, catalog?.books ?? [], notify, () => setWishOpen(true));
 
   const filtered = useMemo(
     () => (catalog ? filterAndSortBooks(catalog.books, filters) : []),
@@ -395,7 +395,7 @@ export function App() {
         }}
         onCopyLink={async () => {
           if (!wish.size) return;
-          const ok = await copyWishlistLink(wish);
+          const ok = await copyWishlistLink(wish, catalog?.indexById);
           notify(ok ? 'Link da lista copiado' : 'Não deu para copiar o link');
         }}
         onExportPdf={async () => {

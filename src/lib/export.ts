@@ -1,4 +1,4 @@
-import type { WishItem, WishTotals } from '../types';
+import type { Book, WishItem, WishTotals } from '../types';
 import { brl, plural } from './format';
 
 function groupWishlistByPublisher(wish: Map<string, WishItem>): [string, [string, WishItem][]][] {
@@ -58,9 +58,70 @@ export async function copyWishlistText(
   return copyToClipboard(text);
 }
 
-export async function copyWishlistLink(wish: Map<string, WishItem>): Promise<boolean> {
+export function encodeCompactList(ids: Iterable<string>, indexById: Map<string, number>): string {
+  const indices = new Set<number>();
+  for (const id of ids) {
+    const idx = indexById.get(id);
+    if (idx == null || idx < 0) return '';
+    indices.add(idx);
+  }
+  if (!indices.size) return '';
+  const sorted = [...indices].sort((a, b) => a - b);
+  const bytes: number[] = [];
+  let prev = 0;
+  for (const idx of sorted) {
+    let delta = idx - prev;
+    prev = idx;
+    while (delta >= 0x80) {
+      bytes.push((delta & 0x7f) | 0x80);
+      delta >>>= 7;
+    }
+    bytes.push(delta);
+  }
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+export function decodeCompactList(encoded: string, books: Book[]): string[] {
+  if (!encoded || !books.length) return [];
+  try {
+    const b64 = encoded.replace(/-/g, '+').replace(/_/g, '/');
+    const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);
+    const bin = atob(padded);
+    const out: string[] = [];
+    let prev = 0;
+    let acc = 0;
+    let shift = 0;
+    for (let i = 0; i < bin.length; i++) {
+      const byte = bin.charCodeAt(i);
+      acc |= (byte & 0x7f) << shift;
+      if ((byte & 0x80) === 0) {
+        const idx = prev + acc;
+        if (idx < 0 || idx >= books.length) return [];
+        out.push(books[idx].id);
+        prev = idx;
+        acc = 0;
+        shift = 0;
+      } else {
+        shift += 7;
+        if (shift > 28) return [];
+      }
+    }
+    return shift === 0 ? out : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function copyWishlistLink(
+  wish: Map<string, WishItem>,
+  indexById?: Map<string, number>,
+): Promise<boolean> {
   if (!wish.size) return false;
-  const url = `${location.origin}${location.pathname}#lista=${encodeURIComponent([...wish.keys()].join(','))}`;
+  const compact = indexById?.size ? encodeCompactList(wish.keys(), indexById) : '';
+  const hash = compact ? `#l=${compact}` : `#lista=${encodeURIComponent([...wish.keys()].join(','))}`;
+  const url = `${location.origin}${location.pathname}${hash}`;
   return copyToClipboard(url);
 }
 
