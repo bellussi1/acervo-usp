@@ -244,6 +244,7 @@ export function App() {
                     <BookCard
                       key={book.id}
                       book={book}
+                      view={view}
                       saved={wish.has(book.id)}
                       onOpenBook={setActiveBookId}
                       onToggleWish={toggleWish}

@@ -91,15 +91,19 @@ export function FilterDrawer({
 
           <fieldset>
             <legend>Editora</legend>
-            <input
-              className="field"
-              id="edq"
-              type="search"
-              placeholder="Nome da editora"
-              aria-label="Procurar editora"
-              value={edSearch}
-              onChange={(e) => setEdSearch(e.target.value)}
-            />
+            <div className="field-group">
+              <label className="field-label" htmlFor="edq">
+                Buscar editora
+              </label>
+              <input
+                className="field"
+                id="edq"
+                type="search"
+                placeholder="Nome da editora"
+                value={edSearch}
+                onChange={(e) => setEdSearch(e.target.value)}
+              />
+            </div>
             <div className="box" id="fE">
               {visiblePublishers.length ? (
                 visiblePublishers.map(([name, count]) => (
@@ -138,28 +142,36 @@ export function FilterDrawer({
               })}
             </div>
             <div className="two">
-              <input
-                className="field"
-                id="pmin"
-                type="number"
-                min="0"
-                inputMode="decimal"
-                placeholder="De R$"
-                aria-label="Preço mínimo"
-                value={filters.pmin ?? ''}
-                onChange={(e) => onPriceChange(parseNum(e.target.value), filters.pmax)}
-              />
-              <input
-                className="field"
-                id="pmax"
-                type="number"
-                min="0"
-                inputMode="decimal"
-                placeholder="Até R$"
-                aria-label="Preço máximo"
-                value={filters.pmax ?? ''}
-                onChange={(e) => onPriceChange(filters.pmin, parseNum(e.target.value))}
-              />
+              <div className="field-group">
+                <label className="field-label" htmlFor="pmin">
+                  De (R$)
+                </label>
+                <input
+                  className="field"
+                  id="pmin"
+                  type="number"
+                  min="0"
+                  inputMode="decimal"
+                  placeholder="0"
+                  value={filters.pmin ?? ''}
+                  onChange={(e) => onPriceChange(parseNum(e.target.value), filters.pmax)}
+                />
+              </div>
+              <div className="field-group">
+                <label className="field-label" htmlFor="pmax">
+                  Até (R$)
+                </label>
+                <input
+                  className="field"
+                  id="pmax"
+                  type="number"
+                  min="0"
+                  inputMode="decimal"
+                  placeholder="100"
+                  value={filters.pmax ?? ''}
+                  onChange={(e) => onPriceChange(filters.pmin, parseNum(e.target.value))}
+                />
+              </div>
             </div>
             <label className="opt">
               <input

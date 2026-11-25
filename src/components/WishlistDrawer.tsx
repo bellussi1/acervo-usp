@@ -205,16 +205,16 @@ export function WishlistDrawer({
           )}
         </div>
         <div className="ph-foot wfoot">
-          <button className="btn" id="wCopy" type="button" onClick={onCopyText}>
+          <button className="btn" id="wCopy" type="button" disabled={!wish.size} onClick={onCopyText}>
             Copiar texto
           </button>
-          <button className="btn" id="wLink" type="button" onClick={onCopyLink}>
+          <button className="btn" id="wLink" type="button" disabled={!wish.size} onClick={onCopyLink}>
             Copiar link
           </button>
-          <button className="btn ink" id="wPdf" type="button" onClick={onExportPdf}>
+          <button className="btn ink" id="wPdf" type="button" disabled={!wish.size} onClick={onExportPdf}>
             Salvar em PDF
           </button>
-          <button className="btn" id="wClear" type="button" onClick={onClearWish}>
+          <button className="btn" id="wClear" type="button" disabled={!wish.size} onClick={onClearWish}>
             Esvaziar
           </button>
         </div>

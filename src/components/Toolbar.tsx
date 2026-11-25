@@ -71,7 +71,12 @@ export function Toolbar({
     <div className="bar">
       <div className="wrap">
         <button className="btn accent" id="openF" type="button" onClick={onOpenFilters}>
-          Filtros <span className="badge" id="nf">{activeCount || ''}</span>
+          Filtros
+          {activeCount > 0 ? (
+            <span className="badge" id="nf">
+              {activeCount}
+            </span>
+          ) : null}
         </button>
         <select
           className="sel"
@@ -118,8 +123,15 @@ export function Toolbar({
           {plural(resultCount, 'livro', 'livros')}
         </span>
         <button className="btn wl" id="openW" type="button" onClick={onOpenWishlist}>
-          Minha lista <span className="badge" id="wn">{wishCount || ''}</span>{' '}
-          <strong id="wt">{wishCount ? brl(wishTotal) : ''}</strong>
+          Minha lista
+          {wishCount > 0 ? (
+            <>
+              <span className="badge" id="wn">
+                {wishCount}
+              </span>
+              <strong id="wt">{brl(wishTotal)}</strong>
+            </>
+          ) : null}
         </button>
       </div>
       <div className="wrap">
