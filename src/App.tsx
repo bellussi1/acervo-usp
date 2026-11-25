@@ -1,0 +1,377 @@
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { Book, FilterState, GroupKey, SortKey, ViewMode } from './types';
+import { filterAndSortBooks, loadCatalog, type CatalogIndex } from './lib/catalog';
+import { copyWishlistLink, copyWishlistText, exportWishlistPdf } from './lib/export';
+import { plural } from './lib/format';
+import { useWishlist } from './hooks/useWishlist';
+import { Header } from './components/Header';
+import { Toolbar } from './components/Toolbar';
+import { BookCard } from './components/BookCard';
+import { Pagination } from './components/Pagination';
+import { FilterDrawer } from './components/FilterDrawer';
+import { BookModal } from './components/BookModal';
+import { WishlistDrawer } from './components/WishlistDrawer';
+import { Footer } from './components/Footer';
+
+const PER_PAGE = 48;
+
+const EMPTY_FILTERS: FilterState = {
+  q: '',
+  eds: new Set(),
+  gens: new Set(),
+  pmin: null,
+  pmax: null,
+  onlyPriced: false,
+  ord: 'titulo',
+  grp: '',
+};
+
+export function App() {
+  const [catalog, setCatalog] = useState<CatalogIndex | null>(null);
+  const [loadError, setLoadError] = useState(false);
+
+  const [queryInput, setQueryInput] = useState('');
+  const [filters, setFilters] = useState<FilterState>(() => ({
+    ...EMPTY_FILTERS,
+    eds: new Set(),
+    gens: new Set(),
+  }));
+  const [page, setPage] = useState(1);
+  const [view, setView] = useState<ViewMode>(
+    () => (localStorage.getItem('g-view') === 'list' ? 'list' : 'grid'),
+  );
+
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [wishOpen, setWishOpen] = useState(false);
+  const [activeBookId, setActiveBookId] = useState<string | null>(null);
+
+  const [toastMsg, setToastMsg] = useState('');
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastTimer = useRef<number | null>(null);
+
+  const notify = useCallback((msg: string) => {
+    setToastMsg(msg);
+    setToastVisible(true);
+    if (toastTimer.current != null) window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToastVisible(false), 1600);
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    loadCatalog()
+      .then((idx) => {
+        if (alive) setCatalog(idx);
+      })
+      .catch(() => {
+        if (alive) setLoadError(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    const t = window.setTimeout(() => {
+      setFilters((prev) => (prev.q === queryInput ? prev : { ...prev, q: queryInput }));
+      setPage(1);
+    }, 180);
+    return () => window.clearTimeout(t);
+  }, [queryInput]);
+
+  const byId = useMemo(() => catalog?.byId ?? new Map<string, Book>(), [catalog]);
+
+  const {
+    wish,
+    got,
+    budget,
+    pendingShare,
+    totals,
+    toggleWish,
+    toggleGot,
+    clearWish,
+    setBudget,
+    handleShareAction,
+  } = useWishlist(byId, notify, () => setWishOpen(true));
+
+  const filtered = useMemo(
+    () => (catalog ? filterAndSortBooks(catalog.books, filters) : []),
+    [catalog, filters],
+  );
+
+  const pages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
+  const safePage = Math.min(page, pages);
+  const slice = useMemo(
+    () => filtered.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE),
+    [filtered, safePage],
+  );
+
+  const groupTotals = useMemo(() => {
+    const counts: Record<string, number> = {};
+    if (!filters.grp) return counts;
+    for (const x of filtered) {
+      const k = filters.grp === 'editora' ? x.e : x.g;
+      counts[k] = (counts[k] || 0) + 1;
+    }
+    return counts;
+  }, [filtered, filters.grp]);
+
+  const sections = useMemo(() => {
+    if (!filters.grp) return [{ key: '', items: slice }];
+    const out: { key: string; items: Book[] }[] = [];
+    for (const x of slice) {
+      const key = filters.grp === 'editora' ? x.e : x.g;
+      const tail = out[out.length - 1];
+      if (!tail || tail.key !== key) out.push({ key, items: [x] });
+      else tail.items.push(x);
+    }
+    return out;
+  }, [filters.grp, slice]);
+
+  const activeBook = activeBookId ? byId.get(activeBookId) ?? null : null;
+  const activeEditions = useMemo(() => {
+    if (!activeBook || !activeBook.core || !catalog) return [];
+    return catalog.editionsByTitle.get(activeBook.core) ?? [];
+  }, [activeBook, catalog]);
+
+  const handleViewChange = (next: ViewMode) => {
+    setView(next);
+    localStorage.setItem('g-view', next);
+  };
+
+  const clearFilters = (clearQuery: boolean) => {
+    if (clearQuery) setQueryInput('');
+    setFilters((prev) => ({
+      ...EMPTY_FILTERS,
+      q: clearQuery ? '' : prev.q,
+      ord: prev.ord,
+      eds: new Set(),
+      gens: new Set(),
+    }));
+    setPage(1);
+  };
+
+  const handleRemoveChip = (key: string, value: string) => {
+    if (key === 'q') {
+      setQueryInput('');
+      setFilters((prev) => ({ ...prev, q: '' }));
+    } else if (key === 'g') {
+      setFilters((prev) => {
+        const gens = new Set(prev.gens);
+        gens.delete(value);
+        return { ...prev, gens };
+      });
+    } else if (key === 'e') {
+      setFilters((prev) => {
+        const eds = new Set(prev.eds);
+        eds.delete(value);
+        return { ...prev, eds };
+      });
+    } else if (key === 'p') {
+      setFilters((prev) => ({ ...prev, pmin: null, pmax: null }));
+    } else if (key === 'op') {
+      setFilters((prev) => ({ ...prev, onlyPriced: false }));
+    } else if (key === 's') {
+      setFilters((prev) => ({ ...prev, grp: '' }));
+    }
+    setPage(1);
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
+    document.getElementById('main')?.scrollIntoView({ block: 'start' });
+    window.scrollBy(0, -70);
+  };
+
+  const handleRandomBook = () => {
+    if (!filtered.length) return;
+    const pick = filtered[Math.floor(Math.random() * filtered.length)];
+    if (pick) setActiveBookId(pick.id);
+  };
+
+  return (
+    <>
+      <Header
+        bookCount={catalog?.books.length ?? 0}
+        publisherCount={catalog?.publisherCount ?? 0}
+        loaded={catalog !== null}
+        query={queryInput}
+        onQueryChange={setQueryInput}
+      />
+
+      <Toolbar
+        queryText={queryInput}
+        filters={filters}
+        view={view}
+        resultCount={filtered.length}
+        wishCount={wish.size}
+        wishTotal={totals.p}
+        onOpenFilters={() => setFiltersOpen(true)}
+        onSortChange={(ord: SortKey) => {
+          setFilters((prev) => ({ ...prev, ord }));
+          setPage(1);
+        }}
+        onViewChange={handleViewChange}
+        onRandomBook={handleRandomBook}
+        onOpenWishlist={() => setWishOpen(true)}
+        onRemoveChip={handleRemoveChip}
+      />
+
+      <div className="wrap">
+        <main id="main" className={view === 'list' ? 'list' : undefined}>
+          {loadError ? (
+            <div className="empty">Não deu para carregar os livros. Recarregue a página.</div>
+          ) : !catalog ? (
+            <div className="empty">Carregando os livros...</div>
+          ) : !filtered.length ? (
+            <div className="empty">
+              Nenhum livro com esses filtros.
+              <br />
+              <button className="btn" type="button" onClick={() => clearFilters(true)}>
+                Limpar busca e filtros
+              </button>
+            </div>
+          ) : (
+            sections.map((sec) => (
+              <Fragment key={sec.key || 'all'}>
+                {filters.grp ? (
+                  <h2 className="group">
+                    {sec.key}
+                    <span>{plural(groupTotals[sec.key] || 0, 'livro', 'livros')}</span>
+                  </h2>
+                ) : null}
+                <div className="grid">
+                  {sec.items.map((book) => (
+                    <BookCard
+                      key={book.id}
+                      book={book}
+                      saved={wish.has(book.id)}
+                      onOpenBook={setActiveBookId}
+                      onToggleWish={toggleWish}
+                    />
+                  ))}
+                </div>
+              </Fragment>
+            ))
+          )}
+        </main>
+
+        <Pagination page={safePage} pages={pages} onPageChange={handlePageChange} />
+      </div>
+
+      <Footer />
+
+      <FilterDrawer
+        open={filtersOpen}
+        filters={filters}
+        genres={catalog?.genres ?? []}
+        publishers={catalog?.publishers ?? []}
+        resultCount={filtered.length}
+        onClose={() => setFiltersOpen(false)}
+        onToggleGenre={(g) => {
+          setFilters((prev) => {
+            const gens = new Set(prev.gens);
+            if (gens.has(g)) gens.delete(g);
+            else gens.add(g);
+            return { ...prev, gens };
+          });
+          setPage(1);
+        }}
+        onTogglePublisher={(ed) => {
+          setFilters((prev) => {
+            const eds = new Set(prev.eds);
+            if (eds.has(ed)) eds.delete(ed);
+            else eds.add(ed);
+            return { ...prev, eds };
+          });
+          setPage(1);
+        }}
+        onPriceChange={(pmin, pmax) => {
+          setFilters((prev) => ({ ...prev, pmin, pmax }));
+          setPage(1);
+        }}
+        onOnlyPricedChange={(onlyPriced) => {
+          setFilters((prev) => ({ ...prev, onlyPriced }));
+          setPage(1);
+        }}
+        onGroupChange={(grp: GroupKey) => {
+          setFilters((prev) => ({ ...prev, grp }));
+          setPage(1);
+        }}
+        onClearAll={() => clearFilters(false)}
+      />
+
+      <BookModal
+        book={activeBook}
+        editions={activeEditions}
+        saved={activeBook ? wish.has(activeBook.id) : false}
+        onClose={() => setActiveBookId(null)}
+        onToggleWish={toggleWish}
+        onFilterAuthor={(author) => {
+          setActiveBookId(null);
+          setQueryInput(author);
+          setFilters({
+            ...EMPTY_FILTERS,
+            q: author,
+            eds: new Set(),
+            gens: new Set(),
+          });
+          setPage(1);
+        }}
+        onFilterPublisher={(publisher) => {
+          setActiveBookId(null);
+          setQueryInput('');
+          setFilters({
+            ...EMPTY_FILTERS,
+            eds: new Set([publisher]),
+            gens: new Set(),
+          });
+          setPage(1);
+        }}
+        onSelectBook={setActiveBookId}
+      />
+
+      <WishlistDrawer
+        open={wishOpen}
+        wish={wish}
+        got={got}
+        budget={budget}
+        totals={totals}
+        pendingShare={pendingShare}
+        onClose={() => setWishOpen(false)}
+        onToggleWish={toggleWish}
+        onToggleGot={toggleGot}
+        onBudgetChange={setBudget}
+        onShareAction={handleShareAction}
+        onCopyText={async () => {
+          if (!wish.size) return;
+          const ok = await copyWishlistText(wish, got, totals);
+          notify(ok ? 'Lista copiada' : 'Não deu para copiar');
+        }}
+        onCopyLink={async () => {
+          if (!wish.size) return;
+          const ok = await copyWishlistLink(wish);
+          notify(ok ? 'Link da lista copiado' : 'Não deu para copiar o link');
+        }}
+        onExportPdf={() => {
+          if (!wish.size) {
+            notify('Sua lista está vazia');
+            return;
+          }
+          if (exportWishlistPdf(wish, got, totals, budget)) {
+            notify('Escolha "Salvar como PDF" na janela de impressão');
+          }
+        }}
+        onClearWish={() => {
+          if (!wish.size) return;
+          if (window.confirm('Esvaziar a lista inteira?')) {
+            clearWish();
+          }
+        }}
+      />
+
+      <div className={`toast${toastVisible ? ' on' : ''}`} id="toast" role="status">
+        {toastMsg}
+      </div>
+    </>
+  );
+}

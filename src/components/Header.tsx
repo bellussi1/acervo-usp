@@ -1,0 +1,41 @@
+interface HeaderProps {
+  bookCount: number;
+  publisherCount: number;
+  loaded: boolean;
+  query: string;
+  onQueryChange: (value: string) => void;
+}
+
+export function Header({ bookCount, publisherCount, loaded, query, onQueryChange }: HeaderProps) {
+  const lead = loaded
+    ? `${bookCount.toLocaleString('pt-BR')} livros de ${publisherCount} editoras participantes (25 a 29 de novembro de 2026). Preços com 50% de desconto.`
+    : 'Listas de preço das editoras da 28ª edição (25 a 29 de novembro de 2026). Preços com 50% de desconto.';
+
+  return (
+    <div className="wrap">
+      <div className="top">
+        <img
+          className="banner"
+          src="./banner-28-festa.jpg"
+          alt="28ª Festa do Livro da USP, 25 a 29 de novembro de 2026"
+          width={1024}
+          height={219}
+        />
+        <h1>Catálogo da 28ª Festa do Livro da USP</h1>
+        <p id="lead">{lead}</p>
+        <div className="searchrow">
+          <input
+            className="search"
+            id="q"
+            type="search"
+            placeholder="Título, autor, editora, selo ou ISBN"
+            aria-label="Buscar livros"
+            autoComplete="off"
+            value={query}
+            onChange={(e) => onQueryChange(e.target.value)}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}

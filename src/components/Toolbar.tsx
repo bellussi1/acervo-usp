@@ -1,0 +1,143 @@
+import type { FilterState, SortKey, ViewMode } from '../types';
+import { brl, plural } from '../lib/format';
+
+interface Chip {
+  key: string;
+  value: string;
+  label: string;
+}
+
+interface ToolbarProps {
+  queryText: string;
+  filters: FilterState;
+  view: ViewMode;
+  resultCount: number;
+  wishCount: number;
+  wishTotal: number;
+  onOpenFilters: () => void;
+  onSortChange: (ord: SortKey) => void;
+  onViewChange: (view: ViewMode) => void;
+  onRandomBook: () => void;
+  onOpenWishlist: () => void;
+  onRemoveChip: (key: string, value: string) => void;
+}
+
+export function Toolbar({
+  queryText,
+  filters,
+  view,
+  resultCount,
+  wishCount,
+  wishTotal,
+  onOpenFilters,
+  onSortChange,
+  onViewChange,
+  onRandomBook,
+  onOpenWishlist,
+  onRemoveChip,
+}: ToolbarProps) {
+  const activeCount =
+    filters.eds.size +
+    filters.gens.size +
+    (filters.pmin != null || filters.pmax != null ? 1 : 0) +
+    (filters.onlyPriced ? 1 : 0) +
+    (filters.grp ? 1 : 0);
+
+  const chips: Chip[] = [];
+  if (queryText.trim()) {
+    chips.push({ key: 'q', value: '', label: `Busca: ${queryText.trim()}` });
+  }
+  filters.gens.forEach((g) => chips.push({ key: 'g', value: g, label: g }));
+  filters.eds.forEach((e) => chips.push({ key: 'e', value: e, label: e }));
+  if (filters.pmin != null || filters.pmax != null) {
+    const parts = [
+      filters.pmin != null ? `De R$ ${filters.pmin}` : '',
+      filters.pmax != null ? `até R$ ${filters.pmax}` : '',
+    ].filter(Boolean);
+    chips.push({ key: 'p', value: '', label: parts.join(' ') });
+  }
+  if (filters.onlyPriced) {
+    chips.push({ key: 'op', value: '', label: 'Com preço' });
+  }
+  if (filters.grp) {
+    chips.push({
+      key: 's',
+      value: '',
+      label: `Separado por ${filters.grp === 'editora' ? 'editora' : 'gênero'}`,
+    });
+  }
+
+  return (
+    <div className="bar">
+      <div className="wrap">
+        <button className="btn accent" id="openF" type="button" onClick={onOpenFilters}>
+          Filtros <span className="badge" id="nf">{activeCount || ''}</span>
+        </button>
+        <select
+          className="sel"
+          id="ord"
+          aria-label="Ordenar"
+          value={filters.ord}
+          onChange={(e) => onSortChange(e.target.value as SortKey)}
+        >
+          <option value="titulo">Título de A a Z</option>
+          <option value="autor">Autor de A a Z</option>
+          <option value="editora">Editora de A a Z</option>
+          <option value="preco">Menor preço</option>
+          <option value="preco-d">Maior preço</option>
+          <option value="desc">Maior desconto</option>
+        </select>
+        <div className="seg" role="group" aria-label="Visualização">
+          <button
+            id="vg"
+            type="button"
+            aria-pressed={view === 'grid'}
+            onClick={() => onViewChange('grid')}
+          >
+            Capas
+          </button>
+          <button
+            id="vl"
+            type="button"
+            aria-pressed={view === 'list'}
+            onClick={() => onViewChange('list')}
+          >
+            Lista
+          </button>
+        </div>
+        <button
+          className="btn"
+          id="randomBook"
+          type="button"
+          disabled={resultCount === 0}
+          onClick={onRandomBook}
+        >
+          Aleatório
+        </button>
+        <span className="count" id="cnt" aria-live="polite">
+          {plural(resultCount, 'livro', 'livros')}
+        </span>
+        <button className="btn wl" id="openW" type="button" onClick={onOpenWishlist}>
+          Minha lista <span className="badge" id="wn">{wishCount || ''}</span>{' '}
+          <strong id="wt">{wishCount ? brl(wishTotal) : ''}</strong>
+        </button>
+      </div>
+      <div className="wrap">
+        <div className="chips" id="chips">
+          {chips.map((c) => (
+            <span className="chip" key={`${c.key}:${c.value}`}>
+              {c.label}
+              <button
+                type="button"
+                aria-label={`Tirar filtro ${c.label}`}
+                onClick={() => onRemoveChip(c.key, c.value)}
+              >
+                ×
+              </button>
+            </span>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,224 @@
+import { useEffect, useMemo, useRef } from 'react';
+import type { WishItem, WishTotals } from '../types';
+import { brl, plural } from '../lib/format';
+import { CoverArt } from './CoverArt';
+
+interface WishlistDrawerProps {
+  open: boolean;
+  wish: Map<string, WishItem>;
+  got: Set<string>;
+  budget: number;
+  totals: WishTotals;
+  pendingShare: string[] | null;
+  onClose: () => void;
+  onToggleWish: (id: string) => void;
+  onToggleGot: (id: string, checked: boolean) => void;
+  onBudgetChange: (budget: number) => void;
+  onShareAction: (action: 'merge' | 'replace' | 'ignore') => void;
+  onCopyText: () => void;
+  onCopyLink: () => void;
+  onExportPdf: () => void;
+  onClearWish: () => void;
+}
+
+export function WishlistDrawer({
+  open,
+  wish,
+  got,
+  budget,
+  totals,
+  pendingShare,
+  onClose,
+  onToggleWish,
+  onToggleGot,
+  onBudgetChange,
+  onShareAction,
+  onCopyText,
+  onCopyLink,
+  onExportPdf,
+  onClearWish,
+}: WishlistDrawerProps) {
+  const ref = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (open && !el.open) el.showModal();
+    else if (!open && el.open) el.close();
+  }, [open]);
+
+  const groups = useMemo(() => {
+    const byEd: Record<string, [string, WishItem][]> = {};
+    wish.forEach((item, id) => {
+      (byEd[item.e] ??= []).push([id, item]);
+    });
+    return Object.keys(byEd)
+      .sort((a, b) => a.localeCompare(b, 'pt'))
+      .map((ed) => [ed, byEd[ed].sort((a, b) => a[1].t.localeCompare(b[1].t, 'pt'))] as const);
+  }, [wish]);
+
+  const pct = budget > 0 ? Math.min(100, Math.round((totals.p / budget) * 100)) : 0;
+  const over = budget > 0 && totals.p > budget;
+
+  return (
+    <dialog
+      id="dW"
+      ref={ref}
+      aria-labelledby="tW"
+      onClose={onClose}
+      onClick={(e) => {
+        if (e.target === ref.current) onClose();
+      }}
+    >
+      <div className="panel">
+        <div className="ph-head">
+          <h2 id="tW">Minha lista</h2>
+          <button className="btn" type="button" onClick={onClose}>
+            Fechar
+          </button>
+        </div>
+        <div className="ph-body" id="wBody">
+          {pendingShare && pendingShare.length ? (
+            <div className="share-box">
+              <p>Lista compartilhada com {plural(pendingShare.length, 'livro', 'livros')}.</p>
+              <div className="share-btns">
+                <button
+                  className="btn ink"
+                  type="button"
+                  data-share="merge"
+                  onClick={() => onShareAction('merge')}
+                >
+                  Juntar à minha
+                </button>
+                <button
+                  className="btn"
+                  type="button"
+                  data-share="replace"
+                  onClick={() => onShareAction('replace')}
+                >
+                  Substituir
+                </button>
+                <button
+                  className="btn"
+                  type="button"
+                  data-share="ignore"
+                  onClick={() => onShareAction('ignore')}
+                >
+                  Ignorar
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          {!wish.size ? (
+            <div className="empty">
+              Sua lista está vazia.
+              <br />
+              Toque no + de um livro para guardá-lo aqui.
+            </div>
+          ) : (
+            <>
+              <div className="sum" id="wSum">
+                <div className="big">{brl(totals.p)}</div>
+                <p>
+                  {plural(wish.size, 'livro', 'livros')}. Sem desconto seria {brl(totals.c)}, você
+                  economiza {brl(totals.c - totals.p)}.
+                  {totals.np
+                    ? ` ${plural(totals.np, 'livro está', 'livros estão')} sem preço na lista da editora.`
+                    : ''}
+                </p>
+                {totals.gn > 0 ? (
+                  <p>
+                    {totals.gn} de {wish.size} pegos ({brl(totals.gp)}). Falta gastar{' '}
+                    {brl(Math.max(0, totals.p - totals.gp))}.
+                  </p>
+                ) : null}
+                {budget > 0 ? (
+                  <>
+                    <p>
+                      {over
+                        ? `Passou ${brl(totals.p - budget)} do orçamento de ${brl(budget)}.`
+                        : `Sobra ${brl(budget - totals.p)} do orçamento de ${brl(budget)}.`}
+                    </p>
+                    <div className="pbar">
+                      <div className={`pfill${over ? ' over' : ''}`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </>
+                ) : null}
+              </div>
+
+              <div className="budget-row">
+                <label htmlFor="wBudget">Orçamento (R$)</label>
+                <input
+                  id="wBudget"
+                  type="number"
+                  min="0"
+                  step="10"
+                  inputMode="decimal"
+                  placeholder="Ex.: 300"
+                  value={budget || ''}
+                  onChange={(e) => onBudgetChange(parseFloat(e.target.value) || 0)}
+                />
+              </div>
+
+              {groups.map(([ed, list]) => {
+                const sub = list.reduce((sum, [, x]) => sum + (x.p || 0), 0);
+                return (
+                  <div key={ed}>
+                    <h3 className="w-ed">
+                      {ed}
+                      <span>
+                        {plural(list.length, 'livro', 'livros')}, {brl(sub)}
+                      </span>
+                    </h3>
+                    {list.map(([id, x]) => {
+                      const checked = got.has(id);
+                      return (
+                        <div className={`wi${checked ? ' got' : ''}`} key={id}>
+                          <input
+                            type="checkbox"
+                            className="wck"
+                            checked={checked}
+                            aria-label={`Marcar como pego: ${x.t}`}
+                            onChange={(e) => onToggleGot(id, e.target.checked)}
+                          />
+                          <div className="c">
+                            <CoverArt isbn={x.isbn} title={x.t} showPlaceholder={false} />
+                          </div>
+                          <div>
+                            <h4>{x.t}</h4>
+                            {x.a ? <p>{x.a}</p> : null}
+                          </div>
+                          <div className="r">
+                            <b>{x.p != null ? brl(x.p) : 'Sem preço'}</b>
+                            <button type="button" onClick={() => onToggleWish(id)}>
+                              Tirar
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                );
+              })}
+            </>
+          )}
+        </div>
+        <div className="ph-foot wfoot">
+          <button className="btn" id="wCopy" type="button" onClick={onCopyText}>
+            Copiar texto
+          </button>
+          <button className="btn" id="wLink" type="button" onClick={onCopyLink}>
+            Copiar link
+          </button>
+          <button className="btn ink" id="wPdf" type="button" onClick={onExportPdf}>
+            Salvar em PDF
+          </button>
+          <button className="btn" id="wClear" type="button" onClick={onClearWish}>
+            Esvaziar
+          </button>
+        </div>
+      </div>
+    </dialog>
+  );
+}
