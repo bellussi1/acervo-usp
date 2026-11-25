@@ -752,6 +752,10 @@ main {
   margin: 32px 0 0;
 }
 
+.pager-slot {
+  min-height: 64px;
+}
+
 .pager-top {
   margin: 16px 0 0;
 }
@@ -794,6 +798,36 @@ main {
 
 .empty button {
   margin-top: 16px;
+}
+
+.list .grid.skel-grid {
+  grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+  gap: 24px 16px;
+}
+
+.skel-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.skel-cover {
+  aspect-ratio: 2 / 3;
+  border-radius: 4px;
+  background: var(--surface-tint);
+}
+
+.skel-line {
+  height: 14px;
+  margin-top: 12px;
+  border-radius: 4px;
+  background: var(--surface-tint);
+}
+
+.skel-line.short {
+  width: 65%;
+  height: 12px;
+  margin-top: 8px;
 }
 
 .foot {

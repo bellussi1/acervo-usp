@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, startTransition, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Book, FilterState, GroupKey, SortKey, ViewMode } from './types';
 import { filterAndSortBooks, loadCatalog, type CatalogIndex } from './lib/catalog';
 import { copyWishlistLink, copyWishlistText, exportWishlistPdf } from './lib/export';
@@ -81,8 +81,10 @@ export function App() {
 
   useEffect(() => {
     const t = window.setTimeout(() => {
-      setFilters((prev) => (prev.q === queryInput ? prev : { ...prev, q: queryInput }));
-      setPage(1);
+      startTransition(() => {
+        setFilters((prev) => (prev.q === queryInput ? prev : { ...prev, q: queryInput }));
+        setPage(1);
+      });
     }, 180);
     return () => window.clearTimeout(t);
   }, [queryInput]);
@@ -109,7 +111,7 @@ export function App() {
   } = useWishlist(byId, catalog?.books ?? [], notify, () => setWishOpen(true));
 
   const filtered = useMemo(
-    () => (catalog ? filterAndSortBooks(catalog.books, filters) : []),
+    () => (catalog ? filterAndSortBooks(catalog.sortedByTitle, filters, true) : []),
     [catalog, filters],
   );
 
@@ -154,56 +156,66 @@ export function App() {
   };
 
   const toggleGenre = (g: string) => {
-    setFilters((prev) => {
-      const gens = new Set(prev.gens);
-      if (gens.has(g)) gens.delete(g);
-      else gens.add(g);
-      return { ...prev, gens };
+    startTransition(() => {
+      setFilters((prev) => {
+        const gens = new Set(prev.gens);
+        if (gens.has(g)) gens.delete(g);
+        else gens.add(g);
+        return { ...prev, gens };
+      });
+      setPage(1);
     });
-    setPage(1);
   };
 
   const toggleQuickPrice = (cap: number) => {
-    setFilters((prev) => {
-      const active = prev.pmin == null && prev.pmax === cap;
-      return { ...prev, pmin: null, pmax: active ? null : cap };
+    startTransition(() => {
+      setFilters((prev) => {
+        const active = prev.pmin == null && prev.pmax === cap;
+        return { ...prev, pmin: null, pmax: active ? null : cap };
+      });
+      setPage(1);
     });
-    setPage(1);
   };
 
   const clearFilters = (clearQuery: boolean) => {
     if (clearQuery) setQueryInput('');
-    setFilters((prev) => ({
-      ...EMPTY_FILTERS,
-      q: clearQuery ? '' : prev.q,
-      ord: prev.ord,
-      eds: new Set(),
-      gens: new Set(),
-    }));
-    setPage(1);
+    startTransition(() => {
+      setFilters((prev) => ({
+        ...EMPTY_FILTERS,
+        q: clearQuery ? '' : prev.q,
+        ord: prev.ord,
+        eds: new Set(),
+        gens: new Set(),
+      }));
+      setPage(1);
+    });
   };
 
   const handleRemoveChip = (key: string, value: string) => {
     if (key === 'q') {
       setQueryInput('');
-      setFilters((prev) => ({ ...prev, q: '' }));
     } else if (key === 'g') {
       toggleGenre(value);
       return;
-    } else if (key === 'e') {
-      setFilters((prev) => {
-        const eds = new Set(prev.eds);
-        eds.delete(value);
-        return { ...prev, eds };
-      });
-    } else if (key === 'p') {
-      setFilters((prev) => ({ ...prev, pmin: null, pmax: null }));
-    } else if (key === 'op') {
-      setFilters((prev) => ({ ...prev, onlyPriced: false }));
-    } else if (key === 's') {
-      setFilters((prev) => ({ ...prev, grp: '' }));
     }
-    setPage(1);
+    startTransition(() => {
+      if (key === 'q') {
+        setFilters((prev) => ({ ...prev, q: '' }));
+      } else if (key === 'e') {
+        setFilters((prev) => {
+          const eds = new Set(prev.eds);
+          eds.delete(value);
+          return { ...prev, eds };
+        });
+      } else if (key === 'p') {
+        setFilters((prev) => ({ ...prev, pmin: null, pmax: null }));
+      } else if (key === 'op') {
+        setFilters((prev) => ({ ...prev, onlyPriced: false }));
+      } else if (key === 's') {
+        setFilters((prev) => ({ ...prev, grp: '' }));
+      }
+      setPage(1);
+    });
   };
 
   const handlePageChange = (nextPage: number) => {
@@ -249,8 +261,10 @@ export function App() {
         wishTotal={totals.p}
         onOpenFilters={() => setFiltersOpen(true)}
         onSortChange={(ord: SortKey) => {
-          setFilters((prev) => ({ ...prev, ord }));
-          setPage(1);
+          startTransition(() => {
+            setFilters((prev) => ({ ...prev, ord }));
+            setPage(1);
+          });
         }}
         onViewChange={handleViewChange}
         onRandomBook={handleRandomBook}
@@ -261,9 +275,11 @@ export function App() {
       />
 
       <div className="wrap">
-        {!loadError && catalog && filtered.length > 0 ? (
-          <Pagination position="top" page={safePage} pages={pages} onPageChange={(p) => setPage(p)} />
-        ) : null}
+        <div className="pager-slot">
+          {!loadError && catalog && filtered.length > 0 ? (
+            <Pagination position="top" page={safePage} pages={pages} onPageChange={(p) => setPage(p)} />
+          ) : null}
+        </div>
 
         <main id="main" className={view === 'list' ? 'list' : undefined} aria-labelledby="catalog-heading" tabIndex={-1}>
           <h2 id="catalog-heading" className="sr-only">
@@ -272,7 +288,15 @@ export function App() {
           {loadError ? (
             <div className="empty">Não deu para carregar os livros. Recarregue a página.</div>
           ) : !catalog ? (
-            <div className="empty">Carregando os livros...</div>
+            <div className="grid skel-grid" aria-busy="true" aria-label="Carregando catálogo">
+              {Array.from({ length: 12 }, (_, idx) => (
+                <div className="skel-card" aria-hidden="true" key={idx}>
+                  <div className="skel-cover" />
+                  <div className="skel-line" />
+                  <div className="skel-line short" />
+                </div>
+              ))}
+            </div>
           ) : !filtered.length ? (
             <div className="empty">
               Nenhum livro com esses filtros.

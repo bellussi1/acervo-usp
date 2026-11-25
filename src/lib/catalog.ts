@@ -1,8 +1,11 @@
 import type { Book, FilterState, RawCatalog, SortKey } from '../types';
 import { coreTitle, norm } from './format';
 
+const PT_COLLATOR = new Intl.Collator('pt');
+
 export interface CatalogIndex {
   books: Book[];
+  sortedByTitle: Book[];
   byId: Map<string, Book>;
   indexById: Map<string, number>;
   editionsByTitle: Map<string, Book[]>;
@@ -65,7 +68,7 @@ export async function loadCatalog(): Promise<CatalogIndex> {
         (a, b) =>
           Number(a.p == null) - Number(b.p == null) ||
           (a.p ?? 0) - (b.p ?? 0) ||
-          a.ne.localeCompare(b.ne, 'pt'),
+          PT_COLLATOR.compare(a.ne, b.ne),
       );
     }
   }
@@ -75,12 +78,14 @@ export async function loadCatalog(): Promise<CatalogIndex> {
       ? 1
       : b[0] === 'Sem classificação'
         ? -1
-        : a[0].localeCompare(b[0], 'pt'),
+        : PT_COLLATOR.compare(a[0], b[0]),
   );
-  const publishers = Object.entries(pubCounts).sort((a, b) => a[0].localeCompare(b[0], 'pt'));
+  const publishers = Object.entries(pubCounts).sort((a, b) => PT_COLLATOR.compare(a[0], b[0]));
+  const sortedByTitle = [...books].sort(COMPARATORS.titulo);
 
   return {
     books,
+    sortedByTitle,
     byId,
     indexById,
     editionsByTitle,
@@ -91,30 +96,43 @@ export async function loadCatalog(): Promise<CatalogIndex> {
 }
 
 const COMPARATORS: Record<SortKey, (a: Book, b: Book) => number> = {
-  titulo: (a, b) => a.nt.localeCompare(b.nt, 'pt'),
-  autor: (a, b) => Number(!a.na) - Number(!b.na) || a.na.localeCompare(b.na, 'pt') || a.nt.localeCompare(b.nt, 'pt'),
-  editora: (a, b) => a.ne.localeCompare(b.ne, 'pt') || a.nt.localeCompare(b.nt, 'pt'),
+  titulo: (a, b) => PT_COLLATOR.compare(a.nt, b.nt),
+  autor: (a, b) => Number(!a.na) - Number(!b.na) || PT_COLLATOR.compare(a.na, b.na) || PT_COLLATOR.compare(a.nt, b.nt),
+  editora: (a, b) => PT_COLLATOR.compare(a.ne, b.ne) || PT_COLLATOR.compare(a.nt, b.nt),
   preco: (a, b) => Number(a.p == null) - Number(b.p == null) || (a.p ?? 0) - (b.p ?? 0),
   'preco-d': (a, b) => Number(a.p == null) - Number(b.p == null) || (b.p ?? 0) - (a.p ?? 0),
   desc: (a, b) => b.off - a.off,
 };
 
-export function filterAndSortBooks(books: Book[], st: FilterState): Book[] {
+export function filterAndSortBooks(
+  books: Book[],
+  st: FilterState,
+  preSortedByTitle = false,
+): Book[] {
   const words = st.q ? norm(st.q.trim()).split(/\s+/).filter(Boolean) : [];
-  const filtered = books.filter((x) => {
-    for (const w of words) {
-      if (!x.k.includes(w)) return false;
-    }
-    if (st.eds.size && !st.eds.has(x.e)) return false;
-    if (st.gens.size && !st.gens.has(x.g)) return false;
-    if (st.onlyPriced && x.p == null) return false;
-    if (st.pmin != null && (x.p == null || x.p < st.pmin)) return false;
-    if (st.pmax != null && (x.p == null || x.p > st.pmax)) return false;
-    return true;
-  });
+  const hasFacet =
+    words.length > 0 || st.eds.size > 0 || st.gens.size > 0 || st.onlyPriced || st.pmin != null || st.pmax != null;
+
+  const filtered = hasFacet
+    ? books.filter((x) => {
+        for (const w of words) {
+          if (!x.k.includes(w)) return false;
+        }
+        if (st.eds.size && !st.eds.has(x.e)) return false;
+        if (st.gens.size && !st.gens.has(x.g)) return false;
+        if (st.onlyPriced && x.p == null) return false;
+        if (st.pmin != null && (x.p == null || x.p < st.pmin)) return false;
+        if (st.pmax != null && (x.p == null || x.p > st.pmax)) return false;
+        return true;
+      })
+    : books.slice();
+
+  if (preSortedByTitle && st.ord === 'titulo' && !st.grp) {
+    return filtered;
+  }
 
   const cmp = COMPARATORS[st.ord];
   const gk = st.grp === 'editora' ? 'ne' : st.grp === 'genero' ? 'g' : null;
-  filtered.sort(gk ? (a, b) => a[gk].localeCompare(b[gk], 'pt') || cmp(a, b) : cmp);
+  filtered.sort(gk ? (a, b) => PT_COLLATOR.compare(a[gk], b[gk]) || cmp(a, b) : cmp);
   return filtered;
 }
