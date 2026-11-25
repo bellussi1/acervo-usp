@@ -217,7 +217,9 @@ h4 svg {
   position: sticky;
   top: 0;
   z-index: 6;
-  background: var(--paper);
+  background: rgba(250, 247, 242, 0.84);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
   border-bottom: 1px solid var(--line);
 }
 
@@ -1524,6 +1526,8 @@ dialog.modal {
   .bar {
     position: static;
     background: transparent;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
   }
   .bar .wrap {
     gap: 8px;
