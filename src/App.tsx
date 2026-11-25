@@ -12,6 +12,7 @@ import { FilterDrawer } from './components/FilterDrawer';
 import { BookModal } from './components/BookModal';
 import { WishlistDrawer } from './components/WishlistDrawer';
 import { Footer } from './components/Footer';
+import { InkBackdrop } from './components/InkBackdrop';
 
 const PER_PAGE = 48;
 
@@ -219,7 +220,9 @@ export function App() {
 
   return (
     <div className={hasDock ? 'has-dock' : undefined}>
-      <Header
+      <InkBackdrop />
+      <div className="app-layer">
+        <Header
         bookCount={catalog?.books.length ?? 0}
         publisherCount={catalog?.publisherCount ?? 0}
         loaded={catalog !== null}
@@ -423,6 +426,7 @@ export function App() {
 
       <div className={`toast${toastVisible ? ' on' : ''}`} id="toast" role="status">
         {toastMsg}
+      </div>
       </div>
     </div>
   );
