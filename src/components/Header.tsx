@@ -1,3 +1,4 @@
+import { trackEvent } from '../lib/analytics';
 import { IconSearch, IconX } from './Icons';
 
 interface HeaderProps {
@@ -28,6 +29,26 @@ export function Header({ bookCount, publisherCount, loaded, query, onQueryChange
           />
           <h1>Catálogo da 28ª Festa do Livro da USP</h1>
           <p id="lead">{lead}</p>
+          <p className="byline">
+            Projeto gratuito por{' '}
+            <a
+              href="https://bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=header_byline"
+              target="_blank"
+              rel="noopener"
+              onClick={() => trackEvent('promo', 'portfolio_header')}
+            >
+              Enzo Bellussi
+            </a>{' '}
+            · Conheça o{' '}
+            <a
+              href="https://atlas.bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=header_byline"
+              target="_blank"
+              rel="noopener"
+              onClick={() => trackEvent('promo', 'atlas_header')}
+            >
+              ATLAS
+            </a>
+          </p>
           <div className="searchrow" role="search" aria-label="Buscar no catálogo">
           <div className="search-wrap">
             <IconSearch size={18} className="search-ico" />

@@ -14,7 +14,7 @@ import { BookModal } from './components/BookModal';
 import { WishlistDrawer } from './components/WishlistDrawer';
 import { Footer } from './components/Footer';
 import { InkBackdrop } from './components/InkBackdrop';
-import { IconArrowUp, IconBookmark } from './components/Icons';
+import { IconArrowRight, IconArrowUp, IconBookmark, IconX } from './components/Icons';
 
 const PER_PAGE = 48;
 
@@ -85,6 +85,14 @@ export function App() {
   const [toastMsg, setToastMsg] = useState('');
   const [toastVisible, setToastVisible] = useState(false);
   const [exportingPdf, setExportingPdf] = useState(false);
+  const [justSavedList, setJustSavedList] = useState(false);
+  const [hideInlineAtlas, setHideInlineAtlas] = useState(() => {
+    try {
+      return window.localStorage.getItem('hide-atlas-inline') === '1';
+    } catch {
+      return false;
+    }
+  });
   const toastTimer = useRef<number | null>(null);
   const lastTrackedQuery = useRef('');
 
@@ -370,6 +378,27 @@ export function App() {
     window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
   };
 
+  const showInlineAtlas =
+    !filters.grp &&
+    safePage === 1 &&
+    !filters.q.trim() &&
+    filters.eds.size === 0 &&
+    filters.gens.size === 0 &&
+    filters.exEds.size === 0 &&
+    filters.exGens.size === 0 &&
+    filters.pmin == null &&
+    filters.pmax == null &&
+    !hideInlineAtlas;
+
+  const dismissInlineAtlas = () => {
+    try {
+      window.localStorage.setItem('hide-atlas-inline', '1');
+    } catch {
+      // ignore storage failure
+    }
+    setHideInlineAtlas(true);
+  };
+
   const hasDock = wish.size > 0;
 
   return (
@@ -442,29 +471,64 @@ export function App() {
               </button>
             </div>
           ) : (
-            sections.map((sec) => (
-              <Fragment key={sec.key || 'all'}>
-                {filters.grp ? (
-                  <h2 className="group">
-                    {sec.key}
-                    <span>{plural(groupTotals[sec.key] || 0, 'livro', 'livros')}</span>
-                  </h2>
-                ) : null}
-                <div className="grid">
-                  {sec.items.map((book) => (
-                    <BookCard
-                      key={book.id}
-                      book={book}
-                      view={view}
-                      saved={wish.has(book.id)}
-                      editionCount={book.core ? catalog?.editionsByTitle.get(book.core)?.length ?? 1 : 1}
-                      onOpenBook={setActiveBookId}
-                      onToggleWish={toggleWish}
-                    />
-                  ))}
-                </div>
-              </Fragment>
-            ))
+            sections.map((sec) => {
+              const splitFeed = showInlineAtlas && sec.items.length > 12;
+              const firstPart = splitFeed ? sec.items.slice(0, 12) : sec.items;
+              const secondPart = splitFeed ? sec.items.slice(12) : [];
+              const renderCard = (book: Book) => (
+                <BookCard
+                  key={book.id}
+                  book={book}
+                  view={view}
+                  saved={wish.has(book.id)}
+                  editionCount={book.core ? catalog?.editionsByTitle.get(book.core)?.length ?? 1 : 1}
+                  onOpenBook={setActiveBookId}
+                  onToggleWish={toggleWish}
+                />
+              );
+
+              return (
+                <Fragment key={sec.key || 'all'}>
+                  {filters.grp ? (
+                    <h2 className="group">
+                      {sec.key}
+                      <span>{plural(groupTotals[sec.key] || 0, 'livro', 'livros')}</span>
+                    </h2>
+                  ) : null}
+                  <div className="grid">{firstPart.map(renderCard)}</div>
+                  {splitFeed ? (
+                    <aside className="atlas-inline" role="note" aria-label="Conheça o ATLAS">
+                      <div className="atlas-inline-copy">
+                        <span className="promo-tag promo-tag-hot">Nota do criador</span>
+                        <p>
+                          Curtiu o Acervo USP? Também criei o <strong>ATLAS</strong>, minha enciclopédia gratuita de
+                          história, política, economia e sociedade.
+                        </p>
+                      </div>
+                      <a
+                        className="atlas-inline-cta"
+                        href="https://atlas.bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=inline_feed"
+                        target="_blank"
+                        rel="noopener"
+                        onClick={() => trackEvent('promo', 'atlas_inline')}
+                      >
+                        Conhecer o ATLAS
+                        <IconArrowRight size={15} className="promo-arrow" />
+                      </a>
+                      <button
+                        type="button"
+                        className="atlas-inline-close"
+                        aria-label="Dispensar aviso do ATLAS"
+                        onClick={dismissInlineAtlas}
+                      >
+                        <IconX size={16} />
+                      </button>
+                    </aside>
+                  ) : null}
+                  {secondPart.length ? <div className="grid">{secondPart.map(renderCard)}</div> : null}
+                </Fragment>
+              );
+            })
           )}
         </main>
 
@@ -540,6 +604,7 @@ export function App() {
         totals={totals}
         pendingShare={pendingShare}
         exportingPdf={exportingPdf}
+        justSaved={justSavedList}
         onClose={() => setWishOpen(false)}
         onToggleWish={toggleWish}
         onToggleGot={toggleGot}
@@ -554,7 +619,10 @@ export function App() {
         onCopyLink={async () => {
           if (!wish.size) return;
           const ok = await copyWishlistLink(wish, catalog?.indexById);
-          if (ok) trackEvent('share_link', '', wish.size);
+          if (ok) {
+            trackEvent('share_link', '', wish.size);
+            setJustSavedList(true);
+          }
           notify(ok ? 'Link da lista copiado' : 'Não deu para copiar o link');
         }}
         onExportPdf={async () => {
@@ -566,7 +634,10 @@ export function App() {
           setExportingPdf(true);
           try {
             const ok = await exportWishlistPdf(wish, got, totals, budget);
-            if (ok) trackEvent('pdf', '', wish.size);
+            if (ok) {
+              trackEvent('pdf', '', wish.size);
+              setJustSavedList(true);
+            }
             notify(ok ? 'PDF baixado.' : 'Não deu para gerar o PDF.');
           } finally {
             setExportingPdf(false);

@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { WishItem, WishTotals } from '../types';
 import { brl, plural } from '../lib/format';
+import { trackEvent } from '../lib/analytics';
 import { CoverArt } from './CoverArt';
-import { IconCopy, IconDownload, IconLink, IconShield, IconTrash, IconX } from './Icons';
+import { IconArrowRight, IconCopy, IconDownload, IconLink, IconShield, IconTrash, IconX } from './Icons';
 
 interface WishlistDrawerProps {
   open: boolean;
@@ -12,6 +13,7 @@ interface WishlistDrawerProps {
   totals: WishTotals;
   pendingShare: string[] | null;
   exportingPdf?: boolean;
+  justSaved?: boolean;
   onClose: () => void;
   onToggleWish: (id: string) => void;
   onToggleGot: (id: string, checked: boolean) => void;
@@ -31,6 +33,7 @@ export function WishlistDrawer({
   totals,
   pendingShare,
   exportingPdf = false,
+  justSaved = false,
   onClose,
   onToggleWish,
   onToggleGot,
@@ -43,6 +46,22 @@ export function WishlistDrawer({
 }: WishlistDrawerProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const [onlyPending, setOnlyPending] = useState(false);
+  const [hideAtlasWish, setHideAtlasWish] = useState(() => {
+    try {
+      return window.localStorage.getItem('hide-atlas-wish') === '1';
+    } catch {
+      return false;
+    }
+  });
+
+  const dismissAtlasWish = () => {
+    try {
+      window.localStorage.setItem('hide-atlas-wish', '1');
+    } catch {
+      // ignore storage failure
+    }
+    setHideAtlasWish(true);
+  };
 
   useEffect(() => {
     const el = ref.current;
@@ -156,6 +175,34 @@ export function WishlistDrawer({
                 ) : null}
               </div>
 
+              {justSaved && !hideAtlasWish ? (
+                <div className="w-atlas" role="note">
+                  <button
+                    type="button"
+                    className="w-atlas-close"
+                    aria-label="Fechar sugestão do ATLAS"
+                    onClick={dismissAtlasWish}
+                  >
+                    <IconX size={15} />
+                  </button>
+                  <strong>Lista pronta! Conheça também o ATLAS</strong>
+                  <p>
+                    Se o catálogo te ajudou na feira, dê uma olhada na minha enciclopédia gratuita de história,
+                    política e sociedade.
+                  </p>
+                  <a
+                    className="w-atlas-link"
+                    href="https://atlas.bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=wishlist_post_pdf"
+                    target="_blank"
+                    rel="noopener"
+                    onClick={() => trackEvent('promo', 'atlas_pdf')}
+                  >
+                    Explorar o ATLAS
+                    <IconArrowRight size={14} />
+                  </a>
+                </div>
+              ) : null}
+
               <div className="w-notice" role="note">
                 <IconShield size={18} className="w-notice-ico" />
                 <div>
@@ -246,6 +293,20 @@ export function WishlistDrawer({
                   );
                 })
               )}
+              {!justSaved && !hideAtlasWish && wish.size >= 2 ? (
+                <p className="w-atlas-foot">
+                  Feito por Enzo Bellussi · Depois da feira, conheça o{' '}
+                  <a
+                    href="https://atlas.bellussi.dev/?utm_source=acervousp&utm_medium=referral&utm_campaign=festa_livro_2026&utm_content=wishlist_bottom"
+                    target="_blank"
+                    rel="noopener"
+                    onClick={() => trackEvent('promo', 'atlas_wish')}
+                  >
+                    ATLAS (enciclopédia gratuita)
+                  </a>
+                  .
+                </p>
+              ) : null}
             </>
           )}
         </div>
