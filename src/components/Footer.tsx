@@ -172,7 +172,7 @@ export function Footer() {
           autores cortados na origem, e o gênero é uma classificação automática feita a partir do assunto e do título.
         </p>
         <p>
-          Confira o preço no estande antes de pagar. Capas carregadas por ISBN, quando disponíveis.{' '}
+          Confira a disponibilidade física e o preço no estande antes de pagar. Capas carregadas por ISBN, quando disponíveis.{' '}
           <a href="./llms.txt">Resumo para IAs (llms.txt)</a>
         </p>
       </div>

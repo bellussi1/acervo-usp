@@ -53,6 +53,10 @@ export function Header({ bookCount, publisherCount, loaded, query, onQueryChange
             ) : null}
           </div>
         </div>
+        <p className="stock-notice" role="note">
+          <strong>Aviso de estoque:</strong> algumas editoras publicam o catálogo inteiro na lista da
+          feira, e nem todos os títulos estão disponíveis fisicamente no estande.
+        </p>
       </div>
     </div>
     </header>

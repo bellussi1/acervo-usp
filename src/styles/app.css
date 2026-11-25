@@ -214,6 +214,21 @@ h4 svg {
   color: #8C7C75;
 }
 
+.stock-notice {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 1.5px solid #E2CE8C;
+  border-radius: var(--radius-md);
+  background: #FFFBE8;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--mute);
+}
+
+.stock-notice strong {
+  color: var(--ink);
+}
+
 /* barra */
 .bar {
   position: sticky;
@@ -1387,6 +1402,13 @@ dialog.modal {
   margin: 0;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
+}
+
+.db-stock-note {
+  margin: 12px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--mute);
 }
 
 .db-actions {

@@ -113,6 +113,10 @@ export function BookModal({
                 </dd>
               </dl>
 
+              <p className="db-stock-note">
+                A presença na lista da editora não garante disponibilidade física no estande.
+              </p>
+
               <div className="db-actions">
                 {book.a ? (
                   <button
