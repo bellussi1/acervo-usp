@@ -102,11 +102,11 @@ export function App() {
 
   useEffect(() => {
     const q = filters.q.trim();
-    if (q.length < 2 || q === lastTrackedQuery.current) return;
+    if (q.length < 3 || q === lastTrackedQuery.current) return;
     const timer = window.setTimeout(() => {
       lastTrackedQuery.current = q;
       trackEvent('search', q);
-    }, 1500);
+    }, 2500);
     return () => window.clearTimeout(timer);
   }, [filters.q]);
 
