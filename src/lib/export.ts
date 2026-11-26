@@ -2,10 +2,19 @@ import type { Book, WishItem, WishTotals } from '../types';
 import {
   comparePublishersByRoute,
   getStand,
+  ISLAND_GEOM,
+  SPACE_META,
+  type FairSpace,
   type RouteEntrance,
   type RouteOrder,
 } from '../data/stands';
 import { brl, plural } from './format';
+
+function hexToRgb(hex: string): [number, number, number] {
+  const clean = hex.replace('#', '');
+  const n = parseInt(clean, 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
 
 function groupWishlistByPublisher(
   wish: Map<string, WishItem>,
@@ -318,6 +327,223 @@ export async function exportWishlistPdf(
         y = lineY + 4.2;
       }
       y += 2;
+    }
+
+    // Dedicated vector map page with user's islands highlighted
+    doc.addPage();
+    pageNum += 1;
+    drawPageChrome(pageNum);
+
+    interface PdfIslandBucket {
+      space: FairSpace;
+      island: number;
+      total: number;
+      pending: number;
+      publishers: Map<string, number>;
+    }
+    const islandBuckets = new Map<number, PdfIslandBucket>();
+    const unmappedEds = new Map<string, number>();
+
+    wish.forEach((item, id) => {
+      const stand = getStand(item.e);
+      if (!stand) {
+        unmappedEds.set(item.e, (unmappedEds.get(item.e) ?? 0) + 1);
+        return;
+      }
+      let bucket = islandBuckets.get(stand.island);
+      if (!bucket) {
+        bucket = {
+          space: stand.space,
+          island: stand.island,
+          total: 0,
+          pending: 0,
+          publishers: new Map(),
+        };
+        islandBuckets.set(stand.island, bucket);
+      }
+      bucket.total += 1;
+      if (!got.has(id)) bucket.pending += 1;
+      bucket.publishers.set(item.e, (bucket.publishers.get(item.e) ?? 0) + 1);
+    });
+
+    y = 14;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(16);
+    doc.setTextColor(46, 28, 23);
+    doc.text('Mapa da sua rota - 28ª Festa do Livro da USP', margin, y);
+    y += 5.5;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(99, 83, 76);
+    const dirLabel =
+      entrance === 'relogio'
+        ? 'Sentido: Praça do Relógio Solar (Ilha 01 -> 60)'
+        : 'Sentido: Raia Olímpica (Ilha 60 -> 01)';
+    doc.text(`${dirLabel} · ${plural(islandBuckets.size, 'ilha na lista', 'ilhas na lista')}`, margin, y);
+    y += 5.5;
+
+    // Legend row
+    doc.setFillColor(46, 28, 23);
+    doc.rect(margin, y - 2.6, 3, 3, 'F');
+    doc.setFontSize(8.5);
+    doc.text('Com livros seus (nº pendente)', margin + 4.5, y);
+
+    doc.setFillColor(230, 245, 238);
+    doc.setDrawColor(22, 101, 62);
+    doc.rect(margin + 56, y - 2.6, 3, 3, 'FD');
+    doc.text('Tudo pego (ok)', margin + 60.5, y);
+
+    doc.setFillColor(246, 207, 213);
+    doc.setDrawColor(227, 82, 98);
+    doc.rect(margin + 90, y - 2.6, 3, 3, 'FD');
+    doc.text('Demais ilhas', margin + 94.5, y);
+    y += 6;
+
+    // 3 sector maps side-by-side (walking order left -> right)
+    const zoneOrder: FairSpace[] =
+      entrance === 'relogio' ? ['verde', 'rosa', 'marrom'] : ['marrom', 'rosa', 'verde'];
+    const colW = 58;
+    const colGap = 4;
+    const svgScale = 54 / 216; // 0.25mm per SVG unit
+    const mapStartY = y;
+    const flipY = entrance === 'raia';
+    let maxMapBottom = mapStartY;
+
+    zoneOrder.forEach((space, idx) => {
+      const meta = SPACE_META[space];
+      const x0 = margin + idx * (colW + colGap);
+      const mapBodyH = meta.height * svgScale;
+      const boxH = 7 + mapBodyH + 2;
+      maxMapBottom = Math.max(maxMapBottom, mapStartY + boxH);
+
+      // Card border & cream floor
+      doc.setFillColor(252, 245, 214);
+      doc.setDrawColor(210, 200, 190);
+      doc.setLineWidth(0.3);
+      doc.roundedRect(x0, mapStartY, colW, boxH, 1.5, 1.5, 'FD');
+
+      // Colored header strip
+      const [hr, hg, hb] = hexToRgb(meta.headerBg);
+      doc.setFillColor(hr, hg, hb);
+      doc.rect(x0, mapStartY, colW, 7, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text(meta.fullName.toUpperCase(), x0 + 2.5, mapStartY + 4.7);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.5);
+      doc.text(meta.range.replace('Ilhas ', ''), x0 + colW - 2.5, mapStartY + 4.7, { align: 'right' });
+
+      const floorTop = mapStartY + 7.5;
+      const rects = ISLAND_GEOM.filter((r) => r.space === space);
+      const [ar, ag, ab] = hexToRgb(meta.color);
+      const [ir, ig, ib] = hexToRgb(meta.inactiveFill);
+      const [sr, sg, sb] = hexToRgb(meta.inactiveStroke);
+      const [br, bg, bb] = hexToRgb(meta.bg);
+
+      for (const r of rects) {
+        const ySvg = flipY ? meta.height - r.y - r.h : r.y;
+        const rx = x0 + 2 + r.x * svgScale;
+        const ry = floorTop + ySvg * svgScale;
+        const rw = r.w * svgScale;
+        const rh = r.h * svgScale;
+        const bucket = islandBuckets.get(r.id);
+        const hasItems = Boolean(bucket && bucket.total > 0);
+        const allDone = Boolean(bucket && bucket.total > 0 && bucket.pending === 0);
+
+        if (!hasItems) {
+          doc.setFillColor(ir, ig, ib);
+          doc.setDrawColor(sr, sg, sb);
+          doc.setLineWidth(0.2);
+        } else if (allDone) {
+          doc.setFillColor(br, bg, bb);
+          doc.setDrawColor(ar, ag, ab);
+          doc.setLineWidth(0.4);
+        } else {
+          doc.setFillColor(ar, ag, ab);
+          doc.setDrawColor(46, 28, 23);
+          doc.setLineWidth(0.45);
+        }
+        doc.roundedRect(rx, ry, rw, rh, 0.8, 0.8, 'FD');
+
+        const num = String(r.id).padStart(2, '0');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(hasItems ? 7 : 6.2);
+        if (!hasItems) doc.setTextColor(46, 28, 23);
+        else if (allDone) doc.setTextColor(ar, ag, ab);
+        else doc.setTextColor(255, 255, 255);
+        doc.text(allDone ? `${num} ok` : num, rx + rw / 2, ry + rh / 2 + 1.1, { align: 'center' });
+
+        if (bucket && bucket.pending > 0) {
+          const cx = rx + rw - 1.4;
+          const cy = ry + 1.4;
+          doc.setFillColor(255, 240, 138);
+          doc.setDrawColor(46, 28, 23);
+          doc.setLineWidth(0.25);
+          doc.circle(cx, cy, 1.85, 'FD');
+          doc.setFontSize(5.5);
+          doc.setTextColor(46, 28, 23);
+          doc.text(String(bucket.pending), cx, cy + 0.75, { align: 'center' });
+        }
+      }
+    });
+
+    y = maxMapBottom + 7;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(11);
+    doc.setTextColor(46, 28, 23);
+    doc.text('Resumo das suas paradas (ordem da rota)', margin, y);
+    y += 2;
+    doc.setDrawColor(46, 28, 23);
+    doc.setLineWidth(0.4);
+    doc.line(margin, y, pageW - margin, y);
+    y += 5;
+
+    const orderedStops = [...islandBuckets.values()].sort((a, b) =>
+      entrance === 'relogio' ? a.island - b.island : b.island - a.island,
+    );
+    const stopColW = (contentW - 6) / 2;
+    const stopLines: string[] = orderedStops.map((b, idx) => {
+      const pubsText = [...b.publishers.entries()]
+        .sort((a, c) => a[0].localeCompare(c[0], 'pt'))
+        .map(([ed, count]) => `${ed} (${count})`)
+        .join(', ');
+      const spaceLabel = SPACE_META[b.space].name;
+      return `${idx + 1}. [${spaceLabel} · Ilha ${String(b.island).padStart(2, '0')}] ${pubsText}`;
+    });
+    if (unmappedEds.size > 0) {
+      const extra = [...unmappedEds.entries()]
+        .map(([ed, count]) => `${ed} (${count})`)
+        .join(', ');
+      stopLines.push(`Sem estande mapeado: ${extra}`);
+    }
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(46, 28, 23);
+
+    const stopStartY = y;
+    let col = 0;
+    let colY = stopStartY;
+    for (const entry of stopLines) {
+      const wrapped = doc.splitTextToSize(entry, stopColW) as string[];
+      const needH = wrapped.length * 3.8 + 1.8;
+      if (colY + needH > 274) {
+        if (col === 0) {
+          col = 1;
+          colY = stopStartY;
+        } else {
+          doc.addPage();
+          pageNum += 1;
+          drawPageChrome(pageNum);
+          col = 0;
+          colY = 14;
+        }
+      }
+      const cx = margin + col * (stopColW + 6);
+      doc.text(wrapped, cx, colY);
+      colY += needH;
     }
 
     doc.save('lista-festa-do-livro-usp-2026.pdf');
