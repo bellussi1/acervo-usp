@@ -9,13 +9,13 @@
 - **Datas**: 25 a 29 de novembro de 2026
 - **Local**: Cidade Universitária Armando de Salles Oliveira (Campus Butantã, USP), São Paulo - SP
 - **Desconto mínimo obrigatório na feira**: 50% sobre o preço de capa
-- **Total de livros indexados**: 36.738
-- **Editoras participantes no catálogo**: 185
-- **Livros com preço informado na origem**: 36.288
-- **Livros até R$ 20.00 (com desconto)**: 4.907
-- **Livros até R$ 35.00 (com desconto)**: 19.934
+- **Total de livros indexados**: 36.947
+- **Editoras participantes no catálogo**: 186
+- **Livros com preço informado na origem**: 36.497
+- **Livros até R$ 20.00 (com desconto)**: 4.912
+- **Livros até R$ 35.00 (com desconto)**: 19.991
 - **Preço mediano com desconto**: R$ 34,50
-- **Preço médio com desconto**: R$ 42,84
+- **Preço médio com desconto**: R$ 42,88
 
 ## Como consultar o catálogo por URL ou JSON
 
@@ -25,7 +25,7 @@
 
 ## Distribuição por gênero (classificação automática)
 
-- Sem classificação: 6.738 livros
+- Sem classificação: 6.947 livros
 - Literatura: 4.284 livros
 - Infantil e Juvenil: 3.632 livros
 - Romance e Ficção: 2.585 livros
@@ -89,7 +89,7 @@
 A 28ª Festa do Livro da USP acontece de 25 a 29 de novembro de 2026, na Cidade Universitária da USP (Campus Butantã), em São Paulo - SP.
 
 ### Quantos livros e editoras estão no catálogo?
-O catálogo reúne 36.738 livros de 185 editoras participantes que publicaram lista oficial para a 28ª edição, incluindo o catálogo da Companhia das Letras e selos como Zahar e Penguin-Companhia.
+O catálogo reúne 36.947 livros de 186 editoras participantes que publicaram lista oficial para a 28ª edição, incluindo o catálogo da Companhia das Letras e selos como Zahar e Penguin-Companhia.
 
 ### Os preços exibidos já estão com os 50% de desconto?
 Sim. Todos os valores exibidos já consideram o desconto mínimo de 50% publicado pelas editoras nas listas oficiais, além do preço cheio de capa riscado quando informado.
