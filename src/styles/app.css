@@ -2168,10 +2168,14 @@ dialog.modal {
   margin-bottom: 2px;
 }
 
-.fair-map-wi {
-  grid-template-columns: 20px 1fr auto;
+.wi.fair-map-wi {
+  grid-template-columns: 20px minmax(0, 1fr) auto;
   gap: 10px;
   padding: 6px 0;
+}
+
+.fair-map-title {
+  min-width: 0;
 }
 
 .fair-map-title h4 {
