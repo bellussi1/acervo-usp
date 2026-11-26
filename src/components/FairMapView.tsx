@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
 import type { WishItem } from '../types';
 import {
+  getIslandPublishers,
+  getIslandSpace,
   getStand,
   ISLAND_GEOM,
   SPACE_META,
@@ -78,35 +80,41 @@ export function FairMapView({
     const islands = [...buckets.values()].sort((a, b) =>
       entrance === 'relogio' ? a.island - b.island : b.island - a.island,
     );
-    return (islands.find((x) => x.pending > 0) ?? islands[0])?.island ?? null;
+    return (islands.find((x) => x.pending > 0) ?? islands[0])?.island ?? 1;
   }, [buckets, entrance]);
 
-  const [selectedIsland, setSelectedIsland] = useState<number | null>(defaultSelected);
-  const activeIsland =
-    selectedIsland != null && buckets.has(selectedIsland) ? selectedIsland : defaultSelected;
-  const activeBucket = activeIsland != null ? buckets.get(activeIsland) ?? null : null;
+  const [selectedIsland, setSelectedIsland] = useState<number>(defaultSelected);
+  const activeIsland = selectedIsland;
+  const activeSpace = getIslandSpace(activeIsland);
+  const activeBucket = buckets.get(activeIsland) ?? null;
 
   const zoneOrder: FairSpace[] =
     entrance === 'relogio' ? ['verde', 'rosa', 'marrom'] : ['marrom', 'rosa', 'verde'];
 
-  const renderDetailCard = (bucket: IslandBucket) => {
-    const meta = SPACE_META[bucket.space];
-    const pubEntries = [...bucket.publishers.entries()].sort((a, b) =>
-      a[0].localeCompare(b[0], 'pt'),
-    );
+  const renderDetailCard = (islandNum: number, space: FairSpace, bucket: IslandBucket | null) => {
+    const meta = SPACE_META[space];
+    const allIslandPubs = getIslandPublishers(islandNum);
+    const wishPubs = bucket
+      ? [...bucket.publishers.entries()].sort((a, b) => a[0].localeCompare(b[0], 'pt'))
+      : [];
+    const wishPubSet = new Set(wishPubs.map(([ed]) => ed.toLowerCase()));
+    const extraPubs = allIslandPubs.filter((p) => !wishPubSet.has(p.toLowerCase()));
+
     return (
       <div className="fair-map-detail" aria-live="polite">
         <div className="fair-map-detail-head">
-          <span className={`stand-badge stand-${bucket.space}`}>
-            {meta.name} · Ilha {String(bucket.island).padStart(2, '0')}
+          <span className={`stand-badge stand-${space}`}>
+            {meta.name} · Ilha {String(islandNum).padStart(2, '0')}
           </span>
           <small>
-            {bucket.pending > 0
-              ? `${plural(bucket.pending, 'falta pegar', 'faltam pegar')} de ${bucket.total}`
-              : `${plural(bucket.total, 'livro já pego', 'livros já pegos')}`}
+            {bucket
+              ? bucket.pending > 0
+                ? `${plural(bucket.pending, 'falta pegar', 'faltam pegar')} de ${bucket.total}`
+                : `${plural(bucket.total, 'livro já pego', 'livros já pegos')}`
+              : `${allIslandPubs.length} editoras nesta ilha`}
           </small>
         </div>
-        {pubEntries.map(([ed, list]) => (
+        {wishPubs.map(([ed, list]) => (
           <div key={ed} className="fair-map-pub">
             <strong>{ed}</strong>
             {list.map(([id, x]) => {
@@ -134,6 +142,12 @@ export function FairMapView({
             })}
           </div>
         ))}
+        {extraPubs.length > 0 ? (
+          <p className="fair-map-others">
+            {bucket ? 'Também nesta ilha: ' : 'Editoras desta ilha: '}
+            {extraPubs.join(', ')}.
+          </p>
+        ) : null}
       </div>
     );
   };
@@ -141,22 +155,27 @@ export function FairMapView({
   return (
     <div className="fair-map">
       <div className="fair-map-top">
-        <p className="fair-map-hint">
-          {entrance === 'relogio'
-            ? 'Sentido: Praça do Relógio Solar (01 → 60)'
-            : 'Sentido: Raia Olímpica (60 → 01)'}
-        </p>
         <div className="fair-map-legend" aria-hidden="true">
           <span>
-            <i className="leg-dot leg-todo" /> Com livros
+            <i className="leg-dot leg-todo" /> Com livros seus
           </span>
           <span>
             <i className="leg-dot leg-done" /> Tudo pego
           </span>
+          <span>
+            <i className="leg-dot leg-empty" /> Outras ilhas (toque p/ ver editoras)
+          </span>
         </div>
       </div>
 
-      {zoneOrder.map((space) => {
+      <div className="fair-map-gate">
+        ↓{' '}
+        {entrance === 'relogio'
+          ? 'Entrada Praça do Relógio Solar (início · Ilha 01)'
+          : 'Entrada Raia Olímpica (início · Ilha 60)'}
+      </div>
+
+      {zoneOrder.map((space, zIdx) => {
         const meta = SPACE_META[space];
         const rects = ISLAND_GEOM.filter((r) => r.space === space);
         let zoneTotal = 0;
@@ -168,113 +187,127 @@ export function FairMapView({
             zonePending += b.pending;
           }
         }
-        const showDetailHere = activeBucket?.space === space;
+        const showDetailHere = activeSpace === space;
+        const flipY = entrance === 'raia';
 
         return (
-          <section key={space} className="fair-map-zone">
-            <header className="fair-map-zhead">
-              <span className={`stand-badge stand-${space}`}>{meta.fullName}</span>
-              <small>
-                {meta.range}
-                {zoneTotal > 0 ? ` · ${zoneTotal - zonePending}/${zoneTotal} pegos` : ''}
-              </small>
-            </header>
+          <div key={space} id={`map-zone-${space}`}>
+            <section className="fair-map-zone">
+              <header className="fair-map-zhead" style={{ backgroundColor: meta.headerBg }}>
+                <span>{meta.fullName}</span>
+                <small>
+                  {meta.range}
+                  {zoneTotal > 0 ? ` · ${zoneTotal - zonePending}/${zoneTotal} pegos` : ''}
+                </small>
+              </header>
 
-            <svg
-              className="fair-map-svg"
-              viewBox={`0 0 216 ${meta.height}`}
-              role="img"
-              aria-label={`${meta.fullName} (${meta.range})`}
-            >
-              <rect x="0" y="0" width="216" height={meta.height} rx="8" fill="#FAF6EE" />
-              {rects.map((rect) => {
-                const bucket = buckets.get(rect.id);
-                const hasItems = Boolean(bucket && bucket.total > 0);
-                const allDone = Boolean(bucket && bucket.total > 0 && bucket.pending === 0);
-                const isSelected = activeIsland === rect.id;
-                const fill = !hasItems ? '#EFE9E3' : allDone ? meta.bg : meta.color;
-                const stroke = isSelected
-                  ? '#2E1C17'
-                  : hasItems
-                    ? meta.color
-                    : '#C9BEB4';
-                const textColor = !hasItems ? '#8C7C75' : allDone ? meta.color : '#FFFFFF';
-                const numLabel = String(rect.id).padStart(2, '0');
+              <svg
+                className="fair-map-svg"
+                viewBox={`0 0 216 ${meta.height}`}
+                role="img"
+                aria-label={`${meta.fullName} (${meta.range})`}
+              >
+                <rect x="0" y="0" width="216" height={meta.height} rx="8" fill="#FCF5D6" />
+                {rects.map((rect) => {
+                  const yPos = flipY ? meta.height - rect.y - rect.h : rect.y;
+                  const bucket = buckets.get(rect.id);
+                  const hasItems = Boolean(bucket && bucket.total > 0);
+                  const allDone = Boolean(bucket && bucket.total > 0 && bucket.pending === 0);
+                  const isSelected = activeIsland === rect.id;
+                  const fill = !hasItems ? meta.inactiveFill : allDone ? meta.bg : meta.color;
+                  const stroke = isSelected
+                    ? '#2E1C17'
+                    : hasItems
+                      ? meta.color
+                      : meta.inactiveStroke;
+                  const textColor = !hasItems ? '#2E1C17' : allDone ? meta.color : '#FFFFFF';
+                  const numLabel = String(rect.id).padStart(2, '0');
 
-                return (
-                  <g
-                    key={rect.id}
-                    className={`fair-island${hasItems ? ' has-items' : ''}${isSelected ? ' is-selected' : ''}`}
-                    role={hasItems ? 'button' : undefined}
-                    tabIndex={hasItems ? 0 : undefined}
-                    aria-label={
-                      bucket
-                        ? `Ilha ${numLabel}: ${bucket.pending} pendentes de ${bucket.total}`
-                        : undefined
-                    }
-                    onClick={hasItems ? () => setSelectedIsland(rect.id) : undefined}
-                    onKeyDown={
-                      hasItems
-                        ? (e) => {
-                            if (e.key === 'Enter' || e.key === ' ') {
-                              e.preventDefault();
-                              setSelectedIsland(rect.id);
-                            }
-                          }
-                        : undefined
-                    }
-                  >
-                    <rect
-                      x={rect.x}
-                      y={rect.y}
-                      width={rect.w}
-                      height={rect.h}
-                      rx="4"
-                      fill={fill}
-                      stroke={stroke}
-                      strokeWidth={isSelected ? 2.6 : 1.2}
-                    />
-                    <text
-                      x={rect.x + rect.w / 2}
-                      y={rect.y + rect.h / 2 + 4}
-                      textAnchor="middle"
-                      fontSize="10"
-                      fontWeight="700"
-                      fill={textColor}
+                  return (
+                    <g
+                      key={rect.id}
+                      className={`fair-island${hasItems ? ' has-items' : ''}${isSelected ? ' is-selected' : ''}`}
+                      role="button"
+                      tabIndex={0}
+                      aria-label={
+                        bucket
+                          ? `Ilha ${numLabel}: ${bucket.pending} pendentes de ${bucket.total}`
+                          : `Ilha ${numLabel}: ver editoras`
+                      }
+                      onClick={() => setSelectedIsland(rect.id)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setSelectedIsland(rect.id);
+                        }
+                      }}
                     >
-                      {allDone ? `${numLabel} ✓` : numLabel}
-                    </text>
-                    {bucket && bucket.pending > 0 ? (
-                      <>
-                        <circle
-                          cx={rect.x + rect.w - 6}
-                          cy={rect.y + 6}
-                          r="7"
-                          fill="#FFF08A"
-                          stroke="#2E1C17"
-                          strokeWidth="1"
-                        />
-                        <text
-                          x={rect.x + rect.w - 6}
-                          y={rect.y + 9}
-                          textAnchor="middle"
-                          fontSize="8.5"
-                          fontWeight="700"
-                          fill="#2E1C17"
-                        >
-                          {bucket.pending}
-                        </text>
-                      </>
-                    ) : null}
-                  </g>
-                );
-              })}
-            </svg>
+                      <rect
+                        x={rect.x}
+                        y={yPos}
+                        width={rect.w}
+                        height={rect.h}
+                        rx="4"
+                        fill={fill}
+                        stroke={stroke}
+                        strokeWidth={isSelected ? 2.8 : hasItems ? 1.5 : 1}
+                      />
+                      <text
+                        x={rect.x + rect.w / 2}
+                        y={yPos + rect.h / 2 + 4}
+                        textAnchor="middle"
+                        fontSize="10.5"
+                        fontWeight="700"
+                        fill={textColor}
+                      >
+                        {allDone ? `${numLabel} ✓` : numLabel}
+                      </text>
+                      {bucket && bucket.pending > 0 ? (
+                        <>
+                          <circle
+                            cx={rect.x + rect.w - 7}
+                            cy={yPos + 7}
+                            r="7.5"
+                            fill="#FFF08A"
+                            stroke="#2E1C17"
+                            strokeWidth="1.1"
+                          />
+                          <text
+                            x={rect.x + rect.w - 7}
+                            y={yPos + 10.5}
+                            textAnchor="middle"
+                            fontSize="8.5"
+                            fontWeight="800"
+                            fill="#2E1C17"
+                          >
+                            {bucket.pending}
+                          </text>
+                        </>
+                      ) : null}
+                    </g>
+                  );
+                })}
+              </svg>
 
-            {showDetailHere && activeBucket ? renderDetailCard(activeBucket) : null}
-          </section>
+              {showDetailHere ? renderDetailCard(activeIsland, activeSpace, activeBucket) : null}
+            </section>
+
+            {((entrance === 'relogio' && space === 'verde') ||
+              (entrance === 'raia' && space === 'rosa')) &&
+            zIdx < zoneOrder.length - 1 ? (
+              <div className="fair-map-services" aria-hidden="true">
+                Info · Água · Alimentação · Banheiros
+              </div>
+            ) : null}
+          </div>
         );
       })}
+
+      <div className="fair-map-gate fair-map-gate-end">
+        {entrance === 'relogio'
+          ? 'Saída / Entrada Raia Olímpica (Ilha 60)'
+          : 'Saída / Entrada Praça do Relógio Solar (Ilha 01)'}
+      </div>
 
       {unmapped.length > 0 ? (
         <p className="fair-map-note">

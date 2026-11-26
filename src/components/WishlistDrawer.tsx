@@ -289,34 +289,38 @@ export function WishlistDrawer({
                 </div>
               ) : null}
 
-              <div className="w-notice" role="note">
-                <IconShield size={18} className="w-notice-ico" />
-                <div>
-                  <strong>Sua lista fica salva só neste dispositivo.</strong>
-                  <p>
-                    Não guardamos dados em servidor. Recomendamos salvar o link da sua lista para não
-                    perdê-la se limpar o navegador ou trocar de aparelho.
-                  </p>
-                  <button type="button" className="w-notice-link" onClick={onCopyLink}>
-                    <IconLink size={14} />
-                    Copiar link de backup
-                  </button>
-                </div>
-              </div>
+              {!showMap ? (
+                <>
+                  <div className="w-notice" role="note">
+                    <IconShield size={18} className="w-notice-ico" />
+                    <div>
+                      <strong>Sua lista fica salva só neste dispositivo.</strong>
+                      <p>
+                        Não guardamos dados em servidor. Recomendamos salvar o link da sua lista para não
+                        perdê-la se limpar o navegador ou trocar de aparelho.
+                      </p>
+                      <button type="button" className="w-notice-link" onClick={onCopyLink}>
+                        <IconLink size={14} />
+                        Copiar link de backup
+                      </button>
+                    </div>
+                  </div>
 
-              <div className="budget-row">
-                <label htmlFor="wBudget">Orçamento (R$)</label>
-                <input
-                  id="wBudget"
-                  type="number"
-                  min="0"
-                  step="10"
-                  inputMode="decimal"
-                  placeholder="Ex.: 300"
-                  value={budget || ''}
-                  onChange={(e) => onBudgetChange(parseFloat(e.target.value) || 0)}
-                />
-              </div>
+                  <div className="budget-row">
+                    <label htmlFor="wBudget">Orçamento (R$)</label>
+                    <input
+                      id="wBudget"
+                      type="number"
+                      min="0"
+                      step="10"
+                      inputMode="decimal"
+                      placeholder="Ex.: 300"
+                      value={budget || ''}
+                      onChange={(e) => onBudgetChange(parseFloat(e.target.value) || 0)}
+                    />
+                  </div>
+                </>
+              ) : null}
 
               <div className="w-route-controls">
                 <div className="w-route-bar">
@@ -369,11 +373,26 @@ export function WishlistDrawer({
 
                 {sectorStats.length > 0 ? (
                   <div className="w-sectors" aria-label="Resumo por espaço">
-                    {sectorStats.map((s) => (
-                      <span key={s.space} className={`stand-badge stand-${s.space}`}>
-                        {SPACE_META[s.space].name} {s.got}/{s.total}
-                      </span>
-                    ))}
+                    {sectorStats.map((s) =>
+                      showMap ? (
+                        <button
+                          key={s.space}
+                          type="button"
+                          className={`stand-badge stand-${s.space} w-sector-jump`}
+                          onClick={() => {
+                            document
+                              .getElementById(`map-zone-${s.space}`)
+                              ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }}
+                        >
+                          {SPACE_META[s.space].name} {s.got}/{s.total}
+                        </button>
+                      ) : (
+                        <span key={s.space} className={`stand-badge stand-${s.space}`}>
+                          {SPACE_META[s.space].name} {s.got}/{s.total}
+                        </span>
+                      ),
+                    )}
                   </div>
                 ) : null}
               </div>
