@@ -1,6 +1,6 @@
 # Acervo USP - Catálogo da 28ª Festa do Livro da USP (2026)
 
-> Catálogo independente, gratuito e sem anúncios que reúne os 36.947 livros de 186 editoras participantes da 28ª Festa do Livro da USP (25 a 29 de novembro de 2026, Cidade Universitária da USP, São Paulo - SP), já com o desconto mínimo de 50%.
+> Catálogo independente, gratuito e sem anúncios que reúne os 37.197 livros de 187 editoras participantes da 28ª Festa do Livro da USP (25 a 29 de novembro de 2026, Cidade Universitária da USP, São Paulo - SP), já com o desconto mínimo de 50%.
 
 ## Recursos principais
 
@@ -18,7 +18,7 @@
 
 ## Links e dados estruturados
 
-- [Página principal e busca](https://acervousp.bellussi.dev/): Catálogo interativo com 36.947 títulos.
+- [Página principal e busca](https://acervousp.bellussi.dev/): Catálogo interativo com 37.197 títulos.
 - [Catálogo completo para LLMs](https://acervousp.bellussi.dev/llms-full.txt): Estatísticas completas de preços, gêneros e top 30 editoras.
 - [Dataset JSON](https://acervousp.bellussi.dev/data.json): Índice completo de livros em JSON (`cols` e `rows`).
 - [Sitemap XML](https://acervousp.bellussi.dev/sitemap.xml): Mapa do site para indexação.

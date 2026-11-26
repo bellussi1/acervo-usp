@@ -9,7 +9,7 @@ const FAQ_ITEMS = [
   },
   {
     q: 'Quantos livros e editoras estão no catálogo?',
-    a: 'O catálogo reúne 36.947 livros de 186 editoras participantes que publicaram lista oficial para a 28ª edição, incluindo o catálogo da Companhia das Letras e selos como Zahar e Penguin-Companhia.',
+    a: 'O catálogo reúne 37.197 livros de 187 editoras participantes que publicaram lista oficial para a 28ª edição, incluindo o catálogo da Companhia das Letras e selos como Zahar e Penguin-Companhia.',
   },
   {
     q: 'Os preços exibidos já estão com os 50% de desconto?',
