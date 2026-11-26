@@ -630,6 +630,11 @@ export function App() {
         exportingPdf={exportingPdf}
         justSaved={justSavedList}
         onClose={() => setWishOpen(false)}
+        onOpenBook={(id) => {
+          if (!byId.has(id)) return;
+          setWishOpen(false);
+          setActiveBookId(id);
+        }}
         onToggleWish={toggleWish}
         onToggleGot={toggleGot}
         onBudgetChange={setBudget}

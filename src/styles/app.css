@@ -2230,6 +2230,37 @@ dialog.modal {
   display: block;
 }
 
+.wi-cover-btn,
+.wi-info-btn {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+  min-width: 0;
+}
+
+.wi-cover-btn {
+  display: block;
+}
+
+.wi-info-btn {
+  width: 100%;
+}
+
+.wi-info-btn:hover h4 {
+  text-decoration: underline;
+}
+
+.wi-cover-btn:focus-visible,
+.wi-info-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
 .wi h4 {
   font: 600 15px/1.2 var(--slab);
   margin: 0;

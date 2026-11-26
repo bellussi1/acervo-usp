@@ -35,6 +35,7 @@ interface WishlistDrawerProps {
   exportingPdf?: boolean;
   justSaved?: boolean;
   onClose: () => void;
+  onOpenBook: (id: string) => void;
   onToggleWish: (id: string) => void;
   onToggleGot: (id: string, checked: boolean) => void;
   onBudgetChange: (budget: number) => void;
@@ -55,6 +56,7 @@ export function WishlistDrawer({
   exportingPdf = false,
   justSaved = false,
   onClose,
+  onOpenBook,
   onToggleWish,
   onToggleGot,
   onBudgetChange,
@@ -402,6 +404,7 @@ export function WishlistDrawer({
                   wish={wish}
                   got={got}
                   entrance={entrance}
+                  onOpenBook={onOpenBook}
                   onToggleGot={onToggleGot}
                   onToggleWish={onToggleWish}
                   onBackToList={() => setShowMap(false)}
@@ -464,13 +467,23 @@ export function WishlistDrawer({
                                   aria-label={`Marcar como pego: ${x.t}`}
                                   onChange={(e) => onToggleGot(id, e.target.checked)}
                                 />
-                                <div className="c">
+                                <button
+                                  type="button"
+                                  className="wi-cover-btn c"
+                                  aria-label={`Abrir ficha de ${x.t}`}
+                                  onClick={() => onOpenBook(id)}
+                                >
                                   <CoverArt isbn={x.isbn} title={x.t} img={x.img} showPlaceholder={false} />
-                                </div>
-                                <div>
+                                </button>
+                                <button
+                                  type="button"
+                                  className="wi-info-btn"
+                                  aria-label={`Ver detalhes de ${x.t}`}
+                                  onClick={() => onOpenBook(id)}
+                                >
                                   <h4>{x.t}</h4>
                                   {x.a ? <p>{x.a}</p> : null}
-                                </div>
+                                </button>
                                 <div className="r">
                                   <b>{x.p != null ? brl(x.p) : 'Sem preço'}</b>
                                   <button type="button" onClick={() => onToggleWish(id)}>

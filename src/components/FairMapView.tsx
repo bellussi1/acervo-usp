@@ -16,6 +16,7 @@ interface FairMapViewProps {
   wish: Map<string, WishItem>;
   got: Set<string>;
   entrance: RouteEntrance;
+  onOpenBook: (id: string) => void;
   onToggleGot: (id: string, checked: boolean) => void;
   onToggleWish: (id: string) => void;
   onBackToList: () => void;
@@ -33,6 +34,7 @@ export function FairMapView({
   wish,
   got,
   entrance,
+  onOpenBook,
   onToggleGot,
   onToggleWish,
   onBackToList,
@@ -129,7 +131,14 @@ export function FairMapView({
                     onChange={(e) => onToggleGot(id, e.target.checked)}
                   />
                   <div className="fair-map-title">
-                    <h4>{x.t}</h4>
+                    <button
+                      type="button"
+                      className="wi-info-btn"
+                      aria-label={`Ver detalhes de ${x.t}`}
+                      onClick={() => onOpenBook(id)}
+                    >
+                      <h4>{x.t}</h4>
+                    </button>
                   </div>
                   <div className="r">
                     <b>{x.p != null ? brl(x.p) : 'Sem preço'}</b>
