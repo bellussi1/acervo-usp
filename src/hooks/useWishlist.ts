@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { Book, WishItem, WishTotals } from '../types';
+import { trackEvent } from '../lib/analytics';
 import { decodeCompactList } from '../lib/export';
 
 function readJson<T>(key: string, fallback: T): T {
@@ -93,6 +94,7 @@ export function useWishlist(
         const book = byId.get(id);
         if (!book) return;
         next.set(id, toWishItem(book));
+        trackEvent('wish_add', `${book.t.slice(0, 50)} | ${book.e}`.slice(0, 80), Math.round((book.p ?? 0) * 100));
         onNotify('Na sua lista');
       }
       setWish(next);

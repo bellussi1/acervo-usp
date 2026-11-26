@@ -102,13 +102,24 @@ export function App() {
 
   useEffect(() => {
     const q = filters.q.trim();
-    if (q.length < 3 || q === lastTrackedQuery.current) return;
+    if (q.length < 2 || q === lastTrackedQuery.current) return;
     const timer = window.setTimeout(() => {
       lastTrackedQuery.current = q;
       trackEvent('search', q);
-    }, 2500);
+    }, 1800);
     return () => window.clearTimeout(timer);
   }, [filters.q]);
+
+  useEffect(() => {
+    if (!activeBookId || !catalog) return;
+    const book = catalog.byId.get(activeBookId);
+    if (!book) return;
+    trackEvent(
+      'book_open',
+      `${book.t.slice(0, 50)} | ${book.e}`.slice(0, 80),
+      Math.round((book.p ?? 0) * 100),
+    );
+  }, [activeBookId, catalog]);
 
   const notify = useCallback((msg: string) => {
     setToastMsg(msg);

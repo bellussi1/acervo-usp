@@ -30,6 +30,8 @@ const ALLOWED_EVENTS = new Set([
   'share_link',
   'copy_text',
   'promo',
+  'wish_add',
+  'book_open',
 ]);
 
 function clean(value: unknown, maxLen = 64): string {

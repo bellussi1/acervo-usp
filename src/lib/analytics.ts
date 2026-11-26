@@ -2,7 +2,16 @@ const PROD_HOST = 'acervousp.bellussi.dev';
 const ENDPOINT = '/api/ev';
 
 interface EventPayload {
-  ev: 'visit' | 'search' | 'publisher' | 'pdf' | 'share_link' | 'copy_text' | 'promo';
+  ev:
+    | 'visit'
+    | 'search'
+    | 'publisher'
+    | 'pdf'
+    | 'share_link'
+    | 'copy_text'
+    | 'promo'
+    | 'wish_add'
+    | 'book_open';
   label?: string;
   val?: number;
   device?: string;
@@ -98,7 +107,6 @@ export function trackEvent(
   label = '',
   val = 0,
 ): void {
-  if (ev === 'search' && Math.random() >= 0.2) return;
   send({
     ev,
     label: label.trim().slice(0, 80),
