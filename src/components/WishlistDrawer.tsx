@@ -1,9 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { WishItem, WishTotals } from '../types';
+import {
+  comparePublishersByRoute,
+  getStand,
+  SPACE_META,
+  type FairSpace,
+  type RouteEntrance,
+  type RouteOrder,
+} from '../data/stands';
 import { brl, plural } from '../lib/format';
 import { trackEvent } from '../lib/analytics';
 import { CoverArt } from './CoverArt';
-import { IconArrowRight, IconCopy, IconDownload, IconLink, IconShield, IconTrash, IconX } from './Icons';
+import { FairMapView } from './FairMapView';
+import {
+  IconArrowRight,
+  IconCopy,
+  IconDownload,
+  IconLink,
+  IconList,
+  IconMap,
+  IconRoute,
+  IconShield,
+  IconTrash,
+  IconX,
+} from './Icons';
 
 interface WishlistDrawerProps {
   open: boolean;
@@ -19,9 +39,9 @@ interface WishlistDrawerProps {
   onToggleGot: (id: string, checked: boolean) => void;
   onBudgetChange: (budget: number) => void;
   onShareAction: (action: 'merge' | 'replace' | 'ignore') => void;
-  onCopyText: () => void;
+  onCopyText: (order: RouteOrder, entrance: RouteEntrance) => void;
   onCopyLink: () => void;
-  onExportPdf: () => void;
+  onExportPdf: (order: RouteOrder, entrance: RouteEntrance) => void;
   onClearWish: () => void;
 }
 
@@ -46,6 +66,21 @@ export function WishlistDrawer({
 }: WishlistDrawerProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const [onlyPending, setOnlyPending] = useState(false);
+  const [order, setOrder] = useState<RouteOrder>(() => {
+    try {
+      return window.localStorage.getItem('g-w-order') === 'alpha' ? 'alpha' : 'route';
+    } catch {
+      return 'route';
+    }
+  });
+  const [entrance, setEntrance] = useState<RouteEntrance>(() => {
+    try {
+      return window.localStorage.getItem('g-w-entrance') === 'raia' ? 'raia' : 'relogio';
+    } catch {
+      return 'relogio';
+    }
+  });
+  const [showMap, setShowMap] = useState(false);
   const [hideAtlasWish, setHideAtlasWish] = useState(() => {
     try {
       return window.localStorage.getItem('hide-atlas-wish') === '1';
@@ -53,6 +88,34 @@ export function WishlistDrawer({
       return false;
     }
   });
+
+  const handleOrderChange = (next: RouteOrder) => {
+    setOrder(next);
+    try {
+      window.localStorage.setItem('g-w-order', next);
+    } catch {
+      // ignore storage failure
+    }
+    trackEvent('route_mode', `${next}:${entrance}`, wish.size);
+  };
+
+  const handleEntranceChange = (next: RouteEntrance) => {
+    setEntrance(next);
+    try {
+      window.localStorage.setItem('g-w-entrance', next);
+    } catch {
+      // ignore storage failure
+    }
+    trackEvent('route_mode', `route:${next}`, wish.size);
+  };
+
+  const toggleMap = () => {
+    setShowMap((prev) => {
+      const next = !prev;
+      if (next) trackEvent('map_open', entrance, wish.size);
+      return next;
+    });
+  };
 
   const dismissAtlasWish = () => {
     try {
@@ -77,9 +140,30 @@ export function WishlistDrawer({
       (byEd[item.e] ??= []).push([id, item]);
     });
     return Object.keys(byEd)
-      .sort((a, b) => a.localeCompare(b, 'pt'))
+      .sort((a, b) =>
+        order === 'route' ? comparePublishersByRoute(a, b, entrance) : a.localeCompare(b, 'pt'),
+      )
       .map((ed) => [ed, byEd[ed].sort((a, b) => a[1].t.localeCompare(b[1].t, 'pt'))] as const);
-  }, [wish, got, onlyPending]);
+  }, [wish, got, onlyPending, order, entrance]);
+
+  const sectorStats = useMemo(() => {
+    const counts: Record<FairSpace, { total: number; got: number }> = {
+      verde: { total: 0, got: 0 },
+      rosa: { total: 0, got: 0 },
+      marrom: { total: 0, got: 0 },
+    };
+    wish.forEach((item, id) => {
+      const stand = getStand(item.e);
+      if (!stand) return;
+      counts[stand.space].total += 1;
+      if (got.has(id)) counts[stand.space].got += 1;
+    });
+    const dir: FairSpace[] =
+      entrance === 'relogio' ? ['verde', 'rosa', 'marrom'] : ['marrom', 'rosa', 'verde'];
+    return dir
+      .filter((space) => counts[space].total > 0)
+      .map((space) => ({ space, ...counts[space] }));
+  }, [wish, got, entrance]);
 
   const pct = budget > 0 ? Math.min(100, Math.round((totals.p / budget) * 100)) : 0;
   const over = budget > 0 && totals.p > budget;
@@ -234,66 +318,154 @@ export function WishlistDrawer({
                 />
               </div>
 
-              <div className="seg w-filter" role="group" aria-label="Filtrar itens na feira">
-                <button
-                  type="button"
-                  aria-pressed={!onlyPending}
-                  onClick={() => setOnlyPending(false)}
-                >
-                  Todos ({wish.size})
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={onlyPending}
-                  onClick={() => setOnlyPending(true)}
-                >
-                  Faltam pegar ({pendingCount})
-                </button>
+              <div className="w-route-controls">
+                <div className="w-route-bar">
+                  <div className="seg w-order-seg" role="group" aria-label="Ordenação da lista">
+                    <button
+                      type="button"
+                      aria-pressed={order === 'route'}
+                      onClick={() => handleOrderChange('route')}
+                    >
+                      <IconRoute size={15} />
+                      Rota da feira
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={order === 'alpha'}
+                      onClick={() => handleOrderChange('alpha')}
+                    >
+                      A–Z
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    className={`btn w-map-btn${showMap ? ' ink' : ''}`}
+                    aria-pressed={showMap}
+                    onClick={toggleMap}
+                  >
+                    {showMap ? <IconList size={15} /> : <IconMap size={15} />}
+                    {showMap ? 'Ver lista' : 'Ver mapa'}
+                  </button>
+                </div>
+
+                {order === 'route' || showMap ? (
+                  <div className="seg w-entrance" role="group" aria-label="Entrada inicial da rota">
+                    <button
+                      type="button"
+                      aria-pressed={entrance === 'relogio'}
+                      onClick={() => handleEntranceChange('relogio')}
+                    >
+                      Relógio Solar (01 → 60)
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={entrance === 'raia'}
+                      onClick={() => handleEntranceChange('raia')}
+                    >
+                      Raia Olímpica (60 → 01)
+                    </button>
+                  </div>
+                ) : null}
+
+                {sectorStats.length > 0 ? (
+                  <div className="w-sectors" aria-label="Resumo por espaço">
+                    {sectorStats.map((s) => (
+                      <span key={s.space} className={`stand-badge stand-${s.space}`}>
+                        {SPACE_META[s.space].name} {s.got}/{s.total}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
               </div>
 
-              {onlyPending && groups.length === 0 ? (
-                <div className="empty w-done">Todos os livros da lista já foram pegos.</div>
+              {showMap ? (
+                <FairMapView
+                  wish={wish}
+                  got={got}
+                  entrance={entrance}
+                  onToggleGot={onToggleGot}
+                  onToggleWish={onToggleWish}
+                  onBackToList={() => setShowMap(false)}
+                />
               ) : (
-                groups.map(([ed, list]) => {
-                  const sub = list.reduce((sum, [, x]) => sum + (x.p || 0), 0);
-                  return (
-                    <div key={ed}>
-                      <h3 className="w-ed">
-                        {ed}
-                        <span>
-                          {plural(list.length, 'livro', 'livros')}, {brl(sub)}
-                        </span>
-                      </h3>
-                      {list.map(([id, x]) => {
-                        const checked = got.has(id);
-                        return (
-                          <div className={`wi${checked ? ' got' : ''}`} key={id}>
-                            <input
-                              type="checkbox"
-                              className="wck"
-                              checked={checked}
-                              aria-label={`Marcar como pego: ${x.t}`}
-                              onChange={(e) => onToggleGot(id, e.target.checked)}
-                            />
-                            <div className="c">
-                              <CoverArt isbn={x.isbn} title={x.t} img={x.img} showPlaceholder={false} />
-                            </div>
-                            <div>
-                              <h4>{x.t}</h4>
-                              {x.a ? <p>{x.a}</p> : null}
-                            </div>
-                            <div className="r">
-                              <b>{x.p != null ? brl(x.p) : 'Sem preço'}</b>
-                              <button type="button" onClick={() => onToggleWish(id)}>
-                                Tirar
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  );
-                })
+                <>
+                  <div className="seg w-filter" role="group" aria-label="Filtrar itens na feira">
+                    <button
+                      type="button"
+                      aria-pressed={!onlyPending}
+                      onClick={() => setOnlyPending(false)}
+                    >
+                      Todos ({wish.size})
+                    </button>
+                    <button
+                      type="button"
+                      aria-pressed={onlyPending}
+                      onClick={() => setOnlyPending(true)}
+                    >
+                      Faltam pegar ({pendingCount})
+                    </button>
+                  </div>
+
+                  {onlyPending && groups.length === 0 ? (
+                    <div className="empty w-done">Todos os livros da lista já foram pegos.</div>
+                  ) : (
+                    groups.map(([ed, list], idx) => {
+                      const sub = list.reduce((sum, [, x]) => sum + (x.p || 0), 0);
+                      const stand = getStand(ed);
+                      const prevStand = idx > 0 ? getStand(groups[idx - 1][0]) : null;
+                      const sameIsland =
+                        order === 'route' &&
+                        stand != null &&
+                        prevStand != null &&
+                        stand.island === prevStand.island;
+                      return (
+                        <div key={ed}>
+                          <h3 className="w-ed">
+                            <span className="w-ed-main">
+                              <span>{ed}</span>
+                              {stand ? (
+                                <span className={`stand-badge stand-${stand.space}`}>
+                                  {stand.label}
+                                </span>
+                              ) : null}
+                              {sameIsland ? <em className="w-same-island">mesma ilha</em> : null}
+                            </span>
+                            <span className="w-ed-sub">
+                              {plural(list.length, 'livro', 'livros')}, {brl(sub)}
+                            </span>
+                          </h3>
+                          {list.map(([id, x]) => {
+                            const checked = got.has(id);
+                            return (
+                              <div className={`wi${checked ? ' got' : ''}`} key={id}>
+                                <input
+                                  type="checkbox"
+                                  className="wck"
+                                  checked={checked}
+                                  aria-label={`Marcar como pego: ${x.t}`}
+                                  onChange={(e) => onToggleGot(id, e.target.checked)}
+                                />
+                                <div className="c">
+                                  <CoverArt isbn={x.isbn} title={x.t} img={x.img} showPlaceholder={false} />
+                                </div>
+                                <div>
+                                  <h4>{x.t}</h4>
+                                  {x.a ? <p>{x.a}</p> : null}
+                                </div>
+                                <div className="r">
+                                  <b>{x.p != null ? brl(x.p) : 'Sem preço'}</b>
+                                  <button type="button" onClick={() => onToggleWish(id)}>
+                                    Tirar
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })
+                  )}
+                </>
               )}
               {!justSaved && !hideAtlasWish && wish.size >= 2 ? (
                 <p className="w-atlas-foot">
@@ -313,7 +485,13 @@ export function WishlistDrawer({
           )}
         </div>
         <div className="ph-foot wfoot">
-          <button className="btn" id="wCopy" type="button" disabled={!wish.size} onClick={onCopyText}>
+          <button
+            className="btn"
+            id="wCopy"
+            type="button"
+            disabled={!wish.size}
+            onClick={() => onCopyText(order, entrance)}
+          >
             <IconCopy size={16} />
             Copiar texto
           </button>
@@ -326,7 +504,7 @@ export function WishlistDrawer({
             id="wPdf"
             type="button"
             disabled={!wish.size || exportingPdf}
-            onClick={onExportPdf}
+            onClick={() => onExportPdf(order, entrance)}
           >
             <IconDownload size={18} />
             {exportingPdf ? 'Gerando PDF...' : 'Baixar PDF'}

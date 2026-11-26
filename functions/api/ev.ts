@@ -32,6 +32,8 @@ const ALLOWED_EVENTS = new Set([
   'promo',
   'wish_add',
   'book_open',
+  'route_mode',
+  'map_open',
 ]);
 
 function clean(value: unknown, maxLen = 64): string {

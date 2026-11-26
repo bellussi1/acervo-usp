@@ -11,7 +11,9 @@ interface EventPayload {
     | 'copy_text'
     | 'promo'
     | 'wish_add'
-    | 'book_open';
+    | 'book_open'
+    | 'route_mode'
+    | 'map_open';
   label?: string;
   val?: number;
   device?: string;

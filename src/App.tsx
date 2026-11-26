@@ -634,10 +634,10 @@ export function App() {
         onToggleGot={toggleGot}
         onBudgetChange={setBudget}
         onShareAction={handleShareAction}
-        onCopyText={async () => {
+        onCopyText={async (order, entrance) => {
           if (!wish.size) return;
-          const ok = await copyWishlistText(wish, got, totals);
-          if (ok) trackEvent('copy_text', '', wish.size);
+          const ok = await copyWishlistText(wish, got, totals, order, entrance);
+          if (ok) trackEvent('copy_text', order, wish.size);
           notify(ok ? 'Lista copiada' : 'Não deu para copiar');
         }}
         onCopyLink={async () => {
@@ -649,7 +649,7 @@ export function App() {
           }
           notify(ok ? 'Link da lista copiado' : 'Não deu para copiar o link');
         }}
-        onExportPdf={async () => {
+        onExportPdf={async (order, entrance) => {
           if (!wish.size) {
             notify('Sua lista está vazia');
             return;
@@ -657,9 +657,9 @@ export function App() {
           if (exportingPdf) return;
           setExportingPdf(true);
           try {
-            const ok = await exportWishlistPdf(wish, got, totals, budget);
+            const ok = await exportWishlistPdf(wish, got, totals, budget, order, entrance);
             if (ok) {
-              trackEvent('pdf', '', wish.size);
+              trackEvent('pdf', `${order}:${entrance}`, wish.size);
               setJustSavedList(true);
             }
             notify(ok ? 'PDF baixado.' : 'Não deu para gerar o PDF.');

@@ -1,13 +1,25 @@
 import type { Book, WishItem, WishTotals } from '../types';
+import {
+  comparePublishersByRoute,
+  getStand,
+  type RouteEntrance,
+  type RouteOrder,
+} from '../data/stands';
 import { brl, plural } from './format';
 
-function groupWishlistByPublisher(wish: Map<string, WishItem>): [string, [string, WishItem][]][] {
+function groupWishlistByPublisher(
+  wish: Map<string, WishItem>,
+  order: RouteOrder = 'route',
+  entrance: RouteEntrance = 'relogio',
+): [string, [string, WishItem][]][] {
   const byEd: Record<string, [string, WishItem][]> = {};
   wish.forEach((item, id) => {
     (byEd[item.e] ??= []).push([id, item]);
   });
   return Object.keys(byEd)
-    .sort((a, b) => a.localeCompare(b, 'pt'))
+    .sort((a, b) =>
+      order === 'route' ? comparePublishersByRoute(a, b, entrance) : a.localeCompare(b, 'pt'),
+    )
     .map((ed) => [ed, byEd[ed].sort((a, b) => a[1].t.localeCompare(b[1].t, 'pt'))]);
 }
 
@@ -41,12 +53,19 @@ export async function copyWishlistText(
   wish: Map<string, WishItem>,
   got: Set<string>,
   totals: WishTotals,
+  order: RouteOrder = 'route',
+  entrance: RouteEntrance = 'relogio',
 ): Promise<boolean> {
   if (!wish.size) return false;
-  const groups = groupWishlistByPublisher(wish);
-  let text = 'Minha lista da Festa do Livro da USP 2026\n';
+  const groups = groupWishlistByPublisher(wish, order, entrance);
+  const routeNote =
+    order === 'route'
+      ? ` · Rota: ${entrance === 'relogio' ? 'Relógio Solar (01 → 60)' : 'Raia Olímpica (60 → 01)'}`
+      : '';
+  let text = `Minha lista da Festa do Livro da USP 2026${routeNote}\n`;
   for (const [ed, list] of groups) {
-    text += `\n${ed}\n`;
+    const stand = getStand(ed);
+    text += stand ? `\n${ed} [${stand.label}]\n` : `\n${ed}\n`;
     for (const [id, x] of list) {
       const mark = got.has(id) ? '[x] ' : '[ ] ';
       const author = x.a ? ` (${x.a})` : '';
@@ -130,6 +149,8 @@ export async function exportWishlistPdf(
   got: Set<string>,
   totals: WishTotals,
   budget: number,
+  order: RouteOrder = 'route',
+  entrance: RouteEntrance = 'relogio',
 ): Promise<boolean> {
   if (!wish.size) return false;
   try {
@@ -138,7 +159,7 @@ export async function exportWishlistPdf(
     const pageW = 210;
     const margin = 14;
     const contentW = pageW - margin * 2;
-    const groups = groupWishlistByPublisher(wish);
+    const groups = groupWishlistByPublisher(wish, order, entrance);
     const hoje = new Date().toLocaleDateString('pt-BR');
 
     const drawPageChrome = (pageNum: number) => {
@@ -185,7 +206,11 @@ export async function exportWishlistPdf(
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(10);
     doc.setTextColor(99, 83, 76);
-    doc.text(`25 a 29 de novembro de 2026 · Gerada em ${hoje}`, margin, y);
+    const routeLabel =
+      order === 'route'
+        ? ` · Rota: ${entrance === 'relogio' ? 'Relógio Solar (01 -> 60)' : 'Raia Olímpica (60 -> 01)'}`
+        : '';
+    doc.text(`25 a 29 de novembro de 2026 · Gerada em ${hoje}${routeLabel}`, margin, y);
     y += 6;
 
     // Summary banner
@@ -217,12 +242,14 @@ export async function exportWishlistPdf(
     // Groups by publisher
     for (const [ed, list] of groups) {
       const sub = list.reduce((sum, [, x]) => sum + (x.p || 0), 0);
+      const stand = getStand(ed);
+      const edHeader = stand ? `${ed} [${stand.label}]` : ed;
       ensureSpace(16);
 
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(12);
       doc.setTextColor(46, 28, 23);
-      doc.text(ed, margin, y);
+      doc.text(edHeader, margin, y);
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(9.5);

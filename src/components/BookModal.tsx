@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import type { Book } from '../types';
+import { getStand } from '../data/stands';
 import { brl, norm } from '../lib/format';
 import { CoverArt } from './CoverArt';
 import { IconBook, IconCheck, IconLayers, IconPlus, IconUser, IconX } from './Icons';
@@ -43,6 +44,7 @@ export function BookModal({
   const minPrice = pricedEds.length ? Math.min(...pricedEds) : null;
   const maxPrice = pricedEds.length ? Math.max(...pricedEds) : null;
   const hasPriceSpread = editions.length > 1 && minPrice != null && maxPrice != null && maxPrice > minPrice;
+  const stand = book ? getStand(book.e) : null;
 
   return (
     <dialog
@@ -74,7 +76,12 @@ export function BookModal({
                 <div>
                   <h3 className="db-title">{book.t}</h3>
                   {book.a ? <p className="db-author">{book.a}</p> : null}
-                  <p className="db-pub">{book.e}</p>
+                  <p className="db-pub">
+                    {book.e}
+                    {stand ? (
+                      <span className={`stand-badge stand-${stand.space}`}>{stand.label}</span>
+                    ) : null}
+                  </p>
                 </div>
               </div>
 
