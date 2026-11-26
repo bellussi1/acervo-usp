@@ -4,7 +4,7 @@
 
 # Acervo USP - 28ª Festa do Livro da USP (2026)
 
-Catálogo unificado, gratuito e sem anúncios com **35.939 livros de 181 editoras participantes** da 28ª Festa do Livro da USP (25 a 29 de novembro de 2026, Cidade Universitária - Butantã, São Paulo - SP), já com os preços de **50% de desconto**.
+Catálogo unificado, gratuito e sem anúncios com **36.738 livros de 185 editoras participantes** da 28ª Festa do Livro da USP (25 a 29 de novembro de 2026, Cidade Universitária - Butantã, São Paulo - SP), já com os preços de **50% de desconto**.
 
 [![Acessar no ar](https://img.shields.io/badge/Acessar-acervousp.bellussi.dev-D80073?style=for-the-badge)](https://acervousp.bellussi.dev/)
 [![React 19](https://img.shields.io/badge/React-19-2E1C17?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
@@ -23,9 +23,9 @@ Todo ano quem vai à Festa do Livro da USP precisa abrir dezenas de PDFs diferen
 
 ### Números do catálogo (`public/data.json`)
 
-- **35.939** títulos indexados de **181** editoras participantes
-- **35.489** livros com preço publicado na origem (**4.791** até R\$ 20 e **19.513** até R\$ 35)
-- Mediana de **R\$ 34,50** e média de **R\$ 42,86** já considerando os **50% de desconto**
+- **36.738** títulos indexados de **185** editoras participantes
+- **36.288** livros com preço publicado na origem (**4.907** até R\$ 20 e **19.934** até R\$ 35)
+- Mediana de **R\$ 34,50** e média de **R\$ 42,84** já considerando os **50% de desconto**
 
 ---
 
@@ -53,7 +53,7 @@ Todo ano quem vai à Festa do Livro da USP precisa abrir dezenas de PDFs diferen
 acervo-usp/
 ├── index.html                 # Metadados SEO/OG, Schema.org @graph e fallback <noscript>
 ├── public/
-│   ├── data.json              # Índice unificado dos 35.939 livros (cols + rows)
+│   ├── data.json              # Índice unificado dos 36.738 livros (cols + rows)
 │   ├── _headers               # Cache-Control de CDN e cabeçalhos de segurança (Cloudflare Pages)
 │   ├── robots.txt             # Regras para buscadores e crawlers de IA
 │   ├── sitemap.xml            # Mapa do site
