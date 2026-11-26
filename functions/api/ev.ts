@@ -63,7 +63,6 @@ export async function onRequestPost(context: EventContext): Promise<Response> {
     const body = JSON.parse(raw) as Record<string, unknown>;
     const ev = clean(body.ev, 24);
     if (!ALLOWED_EVENTS.has(ev)) return noContent();
-    if (ev === 'search' && Math.random() >= 0.25) return noContent();
 
     const label = clean(body.label, 80);
     const valNum = typeof body.val === 'number' && Number.isFinite(body.val)

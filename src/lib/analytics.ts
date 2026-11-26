@@ -98,6 +98,7 @@ export function trackEvent(
   label = '',
   val = 0,
 ): void {
+  if (ev === 'search' && Math.random() >= 0.2) return;
   send({
     ev,
     label: label.trim().slice(0, 80),
