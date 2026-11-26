@@ -386,8 +386,12 @@ export function App() {
     startTransition(() => {
       setPage(nextPage);
     });
-    document.getElementById('main')?.scrollIntoView({ block: 'start' });
-    window.scrollBy(0, -70);
+    const mainEl = document.getElementById('main');
+    if (mainEl) {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const top = Math.max(0, mainEl.getBoundingClientRect().top + window.scrollY - 76);
+      window.scrollTo({ top, behavior: reduced ? 'auto' : 'smooth' });
+    }
   };
 
   const handleRandomBook = () => {

@@ -2553,11 +2553,15 @@ dialog.modal {
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  html,
+  .ph-body {
+    scroll-behavior: smooth;
+  }
   dialog[open] {
-    animation: slide var(--dur-med) var(--ease-out);
+    animation: slide var(--dur-slow) var(--ease-out);
   }
   dialog[open]::backdrop {
-    animation: backdrop-in var(--dur-fast) ease-out;
+    animation: backdrop-in var(--dur-med) ease-out;
   }
   @keyframes backdrop-in {
     from {
@@ -2567,26 +2571,27 @@ dialog.modal {
   @keyframes slide {
     from {
       opacity: 0;
-      transform: translateX(24px);
+      transform: translateX(28px);
     }
   }
   dialog.modal[open] {
-    animation: pop var(--dur-med) var(--ease-out);
+    animation: pop var(--dur-slow) var(--ease-out);
   }
   @keyframes pop {
     from {
       opacity: 0;
-      transform: translateY(10px);
+      transform: scale(0.97) translateY(12px);
     }
   }
   @media (max-width: 640px) {
     dialog[open],
     dialog.modal[open] {
-      animation: sheet var(--dur-med) var(--ease-out);
+      animation: sheet var(--dur-slow) var(--ease-out);
     }
     @keyframes sheet {
       from {
-        transform: translateY(24px);
+        opacity: 0;
+        transform: translateY(32px);
       }
     }
   }
@@ -2598,6 +2603,10 @@ dialog.modal {
   .promo-card,
   .qpill,
   .seg button,
+  .chip,
+  .opt,
+  .w-sector-jump,
+  .w-notice-link,
   .to-top,
   .mobile-dock {
     transition:
@@ -2605,14 +2614,39 @@ dialog.modal {
       background-color var(--dur-fast) ease-out,
       border-color var(--dur-fast) ease-out,
       color var(--dur-fast) ease-out,
-      box-shadow var(--dur-fast) ease-out;
+      filter var(--dur-fast) ease-out,
+      box-shadow var(--dur-med) ease-out;
   }
   .btn:active:not(:disabled),
   .qpill:active,
   .pager button:active:not(:disabled),
+  .chip:active,
+  .w-sector-jump:active,
   .to-top:active,
   .mobile-dock:active {
     transform: scale(0.97);
+  }
+  .wi,
+  .wi-info-btn h4 {
+    transition: opacity var(--dur-med) ease-out, color var(--dur-fast) ease-out;
+  }
+  .fair-island rect,
+  .fair-island text {
+    transition:
+      fill var(--dur-med) ease-out,
+      stroke var(--dur-fast) ease-out,
+      stroke-width var(--dur-fast) ease-out,
+      opacity var(--dur-fast) ease-out;
+  }
+  .fair-map,
+  .fair-map-detail {
+    animation: fade-up var(--dur-med) var(--ease-out);
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
   }
   .cover .art {
     transition: transform var(--dur-med) var(--ease-out), box-shadow var(--dur-med) var(--ease-out);
@@ -2625,13 +2659,13 @@ dialog.modal {
   }
   .toast {
     transform: translate(-50%, 10px);
-    transition: opacity var(--dur-fast) ease-out, transform var(--dur-med) var(--ease-out);
+    transition: opacity var(--dur-med) ease-out, transform var(--dur-med) var(--ease-out);
   }
   .toast.on {
     transform: translate(-50%, 0);
   }
   .pfill {
-    transition: width 260ms var(--ease-out), background-color 180ms ease-out;
+    transition: width 280ms var(--ease-out), background-color 200ms ease-out;
   }
   .faq-item {
     transition: border-color var(--dur-fast) ease-out;
