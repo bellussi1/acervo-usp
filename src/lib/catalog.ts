@@ -95,10 +95,14 @@ function nextPaint(): Promise<void> {
   });
 }
 
+const DATA_VERSION = '20261126-37197';
+
 export async function loadCatalog(): Promise<CatalogIndex> {
   await nextPaint();
   const dataUrl =
-    typeof window !== 'undefined' ? new URL('./data.json', window.location.href).href : './data.json';
+    typeof window !== 'undefined'
+      ? new URL(`./data.json?v=${DATA_VERSION}`, window.location.href).href
+      : `./data.json?v=${DATA_VERSION}`;
 
   if (typeof Worker !== 'undefined') {
     try {

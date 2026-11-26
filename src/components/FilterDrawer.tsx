@@ -85,7 +85,10 @@ export function FilterDrawer({
 
   const visiblePublishers = useMemo(() => {
     const q = norm(edSearch);
-    return q ? publishers.filter(([name]) => norm(name).includes(q)) : publishers;
+    if (!q) return publishers;
+    return publishers.filter(
+      ([name]) => norm(name).includes(q) || norm(name.replace(/&/g, ' e ')).includes(q),
+    );
   }, [edSearch, publishers]);
 
   const parseNum = (v: string): number | null => {

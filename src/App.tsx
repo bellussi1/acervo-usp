@@ -136,10 +136,16 @@ export function App() {
         setCatalog(idx);
         if (initialEditora) {
           const slug = (s: string) => norm(s).replace(/[^a-z0-9]+/g, '');
-          const wanted = initialEditora.split(',').map(slug).filter(Boolean);
+          const slugWithE = (s: string) => norm(s).replace(/&/g, ' e ').replace(/[^a-z0-9]+/g, '');
+          const wanted = new Set(
+            initialEditora
+              .split(',')
+              .flatMap((v) => [slug(v), slugWithE(v)])
+              .filter(Boolean),
+          );
           const matched = idx.publishers
             .map(([name]) => name)
-            .filter((name) => wanted.includes(slug(name)));
+            .filter((name) => wanted.has(slug(name)) || wanted.has(slugWithE(name)));
           if (matched.length > 0) {
             setFilters((prev) => ({ ...prev, eds: new Set(matched) }));
           }
