@@ -180,8 +180,8 @@ export function FairMapView({
       <div className="fair-map-gate">
         ↓{' '}
         {entrance === 'relogio'
-          ? 'Entrada Praça do Relógio Solar (início · Ilha 01)'
-          : 'Entrada Raia Olímpica (início · Ilha 60)'}
+          ? 'Entrada Praça do Relógio Solar · Posto Médico (Ilha 01)'
+          : 'Entrada Raia Olímpica · Água (Ilha 60)'}
       </div>
 
       {zoneOrder.map((space, zIdx) => {
@@ -314,8 +314,8 @@ export function FairMapView({
 
       <div className="fair-map-gate fair-map-gate-end">
         {entrance === 'relogio'
-          ? 'Saída / Entrada Raia Olímpica (Ilha 60)'
-          : 'Saída / Entrada Praça do Relógio Solar (Ilha 01)'}
+          ? 'Saída / Entrada Raia Olímpica · Água (Ilha 60)'
+          : 'Saída / Entrada Praça do Relógio Solar · Posto Médico (Ilha 01)'}
       </div>
 
       {unmapped.length > 0 ? (

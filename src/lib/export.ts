@@ -489,7 +489,17 @@ export async function exportWishlistPdf(
       }
     });
 
-    y = maxMapBottom + 7;
+    y = maxMapBottom + 4.5;
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8);
+    doc.setTextColor(99, 83, 76);
+    const landmarkLegend =
+      entrance === 'relogio'
+        ? 'Praça do Relógio Solar (Posto Médico)  |  Centro: Info, Água, Alimentação e Banheiros  |  Raia Olímpica (Água)'
+        : 'Raia Olímpica (Água)  |  Centro: Info, Água, Alimentação e Banheiros  |  Praça do Relógio Solar (Posto Médico)';
+    doc.text(landmarkLegend, margin + contentW / 2, y, { align: 'center' });
+
+    y += 6.5;
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(11);
     doc.setTextColor(46, 28, 23);
