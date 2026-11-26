@@ -14,7 +14,7 @@ self.onmessage = async (event: MessageEvent<{ url: string }>) => {
     const raw: RawCatalog = await res.json();
     const payload = buildCatalogData(raw);
     const msg: WorkerResponse = { ok: true, payload };
-    self.postMessage(msg);
+    (self as unknown as Worker).postMessage(msg, [payload.sortedOrder.buffer]);
   } catch (err) {
     const msg: WorkerResponse = {
       ok: false,

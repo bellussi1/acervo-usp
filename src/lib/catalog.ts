@@ -15,21 +15,44 @@ export interface CatalogIndex {
 }
 
 function hydrateIndex(payload: CatalogWorkerPayload): CatalogIndex {
+  const { books, sortedOrder } = payload;
+  const len = books.length;
+  const sortedByTitle = new Array<Book>(len);
   const byId = new Map<string, Book>();
   const indexById = new Map<string, number>();
-  for (let i = 0; i < payload.books.length; i++) {
-    const book = payload.books[i];
+  const editionsByTitle = new Map<string, Book[]>();
+
+  for (let i = 0; i < len; i++) {
+    sortedByTitle[i] = books[sortedOrder[i]];
+    const book = books[i];
     if (!byId.has(book.id)) {
       byId.set(book.id, book);
       indexById.set(book.id, i);
     }
+    if (book.core) {
+      const list = editionsByTitle.get(book.core);
+      if (list) list.push(book);
+      else editionsByTitle.set(book.core, [book]);
+    }
   }
+
+  for (const list of editionsByTitle.values()) {
+    if (list.length > 1) {
+      list.sort(
+        (a, b) =>
+          Number(a.p == null) - Number(b.p == null) ||
+          (a.p ?? 0) - (b.p ?? 0) ||
+          PT_COLLATOR.compare(a.ne, b.ne),
+      );
+    }
+  }
+
   return {
-    books: payload.books,
-    sortedByTitle: payload.sortedByTitle,
+    books,
+    sortedByTitle,
     byId,
     indexById,
-    editionsByTitle: new Map(payload.editionsEntries),
+    editionsByTitle,
     genres: payload.genres,
     publishers: payload.publishers,
     publisherCount: payload.publisherCount,
