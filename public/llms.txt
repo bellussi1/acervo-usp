@@ -30,6 +30,8 @@
 
 Comece por **https://acervousp.bellussi.dev/ia**: uma página HTML simples com links clicáveis para cada gênero e faixa de preço (até R$ 15, 15–25, 25–40, 40–60, 60–100, acima de 100 ou qualquer preço) e para cada editora. Cada lista mostra até 150 livros, do mais barato ao mais caro (ISBN, título, autor, editora, gênero e preço), com link para a próxima página. Não é preciso montar URL: basta seguir os links.
 
+Busca direta para agentes (Markdown com ISBN e preço, aceita linguagem natural e faixa de preço): `https://acervousp.bellussi.dev/.well-known/search?q=ficcao+cientifica&pmax=40`. Também aceita o método QUERY com o termo no corpo.
+
 Exemplos de páginas:
 - https://acervousp.bellussi.dev/ia/romance-e-ficcao/de-25-a-40
 - https://acervousp.bellussi.dev/ia/historia/de-15-a-25

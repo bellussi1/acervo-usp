@@ -73,6 +73,10 @@ function html(title: string, body: string, status = 200): Response {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="agent:instructions" content="Use esta API de busca para encontrar livros do catálogo (título, autor, editora, gênero, faixa de preço) em vez de navegar página por página. Resultados em Markdown com ISBN e preço; junte os ISBNs em https://acervousp.bellussi.dev/#lista=ISBN1,ISBN2.">
+<meta name="agent:endpoint" content="https://acervousp.bellussi.dev/.well-known/search?q={query}">
+<meta name="agent:method" content="GET">
+<meta name="agent:documentation" content="https://acervousp.bellussi.dev/.well-known/search">
 <title>${esc(title)}</title>
 <style>body{font:15px/1.5 system-ui,sans-serif;max-width:960px;margin:24px auto;padding:0 16px;color:#2e1c17;background:#faf7f2}a{color:#b0005d}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #e3d9cf;padding:4px 6px;text-align:left;vertical-align:top}code{background:#fff08a;padding:0 4px}</style>
 </head>
@@ -157,6 +161,7 @@ function indexPage(rows: BookRow[]): Response {
     out.push(
       '<h2>Outras formas de consulta</h2><ul>',
       `<li>Busca livre por título, autor ou tema: ${link('/ia/busca/tolkien')} (troque o termo no fim da URL)</li>`,
+      `<li>API de busca para agentes (Markdown, aceita faixa de preço): ${link('/.well-known/search?q=ficcao+cientifica&pmax=40')}</li>`,
       `<li>API JSON: ${link('/api/livros?q=tolkien&pmax=60&limit=60')} (parâmetros q, genero, editora, pmin, pmax, ord, limit)</li>`,
       `<li>Catálogo completo em TSV, 3,7 MB, para anexar no chat: ${link('/catalogo-ia.tsv')}</li>`,
       '</ul>',
