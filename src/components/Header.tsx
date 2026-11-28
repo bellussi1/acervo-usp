@@ -5,11 +5,9 @@ import { IconSearch, IconX } from './Icons';
 // The URL must stay literal: chat browsing tools (ChatGPT, Gemini) refuse URLs
 // the model assembles from placeholders, but follow links found on /ia.
 const AI_PROMPT = [
-  'Abra https://acervousp.bellussi.dev/ia e siga as instruções da página (é o catálogo da 28ª Festa do Livro da USP).',
-  'Monte uma lista de livros para mim com orçamento total de R$ [SEU ORÇAMENTO] e foco em [SEUS GÊNEROS, TEMAS OU AUTORES].',
-  'Abra os links de gênero e faixa de preço que fizerem sentido, escolha os livros e some os preços.',
-  'No final, me entregue o total gasto e o link pronto juntando os ISBNs separados por vírgula:',
-  'https://acervousp.bellussi.dev/#lista=ISBN1,ISBN2,ISBN3',
+  'Abra https://acervousp.bellussi.dev/ia e siga as instruções.',
+  'Monte uma lista até R$ [X] de [temas] e me dê o total e o link:',
+  'https://acervousp.bellussi.dev/#lista=ISBN1,ISBN2',
 ].join('\n');
 
 interface HeaderProps {
