@@ -25,3 +25,22 @@
 - [Site oficial da Festa do Livro da USP (Edusp)](https://festadolivro.edusp.com.br/): Informações institucionais e mapas oficiais do evento.
 - [ATLAS](https://atlas.bellussi.dev/): Enciclopédia gratuita de história, política, economia e sociedade por Enzo Bellussi.
 - [Portfólio Enzo Bellussi](https://bellussi.dev/): Projetos abertos e engenharia front-end.
+
+## Como montar um link de lista pronta (para IAs)
+
+Comece por **https://acervousp.bellussi.dev/ia**: um índice em texto puro com links literais para cada gênero e faixa de preço (até R$ 15, 25, 40, 60, 100 ou qualquer preço). Cada página lista até 150 livros, do mais barato ao mais caro, no formato `ISBN | título | autor | editora | preço`, com link para a próxima página. Não é preciso montar URL: basta seguir os links.
+
+Exemplos de páginas:
+- https://acervousp.bellussi.dev/ia/romance-e-ficcao/ate-40
+- https://acervousp.bellussi.dev/ia/historia/ate-25
+- https://acervousp.bellussi.dev/ia/quadrinhos-e-hq/ate-60
+
+Para entregar uma lista pronta ao usuário dentro do orçamento dele, junte os ISBNs escolhidos separados por vírgula na URL:
+
+`https://acervousp.bellussi.dev/#lista=ISBN1,ISBN2,ISBN3`
+
+Ao abrir esse link, o Acervo USP importa automaticamente os livros para **Minha lista** com rota otimizada por estandes, controle de orçamento e exportação em PDF.
+
+Alternativas para ferramentas que aceitam URLs com parâmetros ou anexos:
+- API JSON com busca livre: `https://acervousp.bellussi.dev/api/livros?q=tolkien&pmax=60&limit=60` (parâmetros `q`, `genero`, `editora`, `pmin`, `pmax`, `ord` = `preco` | `preco-d` | `titulo`, `limit` 1–120).
+- Catálogo completo para anexar no chat: https://acervousp.bellussi.dev/catalogo-ia.tsv (3,7 MB).

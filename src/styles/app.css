@@ -252,6 +252,137 @@ h4 svg {
   color: var(--ink);
 }
 
+.ai-tip {
+  max-width: 100%;
+  margin: 8px 0 0;
+  padding: 10px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--white);
+  box-shadow: 0 1px 2px rgba(46, 28, 23, 0.04);
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--mute);
+  transition: border-color var(--dur-fast) var(--ease-out);
+}
+
+.ai-tip:hover {
+  border-color: #CFC3B8;
+}
+
+.ai-tip-summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ai-tip-summary::-webkit-details-marker {
+  display: none;
+}
+
+.ai-tip-badge {
+  flex-shrink: 0;
+  background: var(--tag);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: 6px;
+}
+
+.ai-tip-title strong {
+  color: var(--ink);
+}
+
+.ai-tip-sub {
+  color: var(--mute);
+  font-weight: 400;
+}
+
+.ai-tip-chevron {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--mute);
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+
+.ai-tip[open] .ai-tip-chevron {
+  transform: rotate(180deg);
+}
+
+.ai-tip-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.ai-tip-body p {
+  margin: 0;
+}
+
+.ai-tip-body code {
+  font-size: 12.5px;
+  background: var(--surface-tint);
+  padding: 1px 5px;
+  border-radius: 4px;
+  color: var(--ink);
+}
+
+.ai-tip-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink);
+  margin-top: 8px;
+}
+
+.ai-tip-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ai-tip-btn {
+  appearance: none;
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--ink);
+  background: var(--ink);
+  color: var(--white);
+  border-radius: var(--radius-sm);
+  padding: 6px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.ai-tip-btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--white);
+}
+
+.ai-tip-btn-sec {
+  background: var(--white);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.ai-tip-btn:hover {
+  opacity: 0.9;
+}
+
 /* barra */
 .bar {
   position: sticky;

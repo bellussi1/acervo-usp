@@ -10,6 +10,9 @@
   Cache-Control: public, max-age=31536000, immutable
 /data.json
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
+/catalogo-ia.tsv
+  Content-Type: text/tab-separated-values; charset=utf-8
+  Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 /banner-28-festa.jpg
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 /banner-28-festa.webp
