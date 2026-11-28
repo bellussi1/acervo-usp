@@ -23,6 +23,7 @@ export interface BookRow {
   normGenero: string;
   normEditora: string;
   genreSlug: string;
+  editoraSlug: string;
 }
 
 export const SITE = 'https://acervousp.bellussi.dev';
@@ -79,6 +80,7 @@ export async function getRows(context: CatalogContext): Promise<BookRow[]> {
       normGenero: norm(genero),
       normEditora: norm(editora),
       genreSlug: slugify(genero),
+      editoraSlug: slugify(editora),
     });
   }
 

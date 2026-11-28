@@ -28,12 +28,13 @@
 
 ## Como montar um link de lista pronta (para IAs)
 
-Comece por **https://acervousp.bellussi.dev/ia**: um índice em texto puro com links literais para cada gênero e faixa de preço (até R$ 15, 25, 40, 60, 100 ou qualquer preço). Cada página lista até 150 livros, do mais barato ao mais caro, no formato `ISBN | título | autor | editora | preço`, com link para a próxima página. Não é preciso montar URL: basta seguir os links.
+Comece por **https://acervousp.bellussi.dev/ia**: uma página HTML simples com links clicáveis para cada gênero e faixa de preço (até R$ 15, 15–25, 25–40, 40–60, 60–100, acima de 100 ou qualquer preço) e para cada editora. Cada lista mostra até 150 livros, do mais barato ao mais caro (ISBN, título, autor, editora, gênero e preço), com link para a próxima página. Não é preciso montar URL: basta seguir os links.
 
 Exemplos de páginas:
-- https://acervousp.bellussi.dev/ia/romance-e-ficcao/ate-40
-- https://acervousp.bellussi.dev/ia/historia/ate-25
-- https://acervousp.bellussi.dev/ia/quadrinhos-e-hq/ate-60
+- https://acervousp.bellussi.dev/ia/romance-e-ficcao/de-25-a-40
+- https://acervousp.bellussi.dev/ia/historia/de-15-a-25
+- https://acervousp.bellussi.dev/ia/editora
+- https://acervousp.bellussi.dev/ia/busca/tolkien
 
 Para entregar uma lista pronta ao usuário dentro do orçamento dele, junte os ISBNs escolhidos separados por vírgula na URL:
 

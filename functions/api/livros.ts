@@ -2,15 +2,9 @@ import { byPriceAsc, getRows, LIST_BASE, norm, type CatalogContext } from '../_l
 
 type EventContext = CatalogContext;
 
-export async function onRequestHead(): Promise<Response> {
-  return new Response(null, {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600',
-      'Access-Control-Allow-Origin': '*',
-    },
-  });
+export async function onRequestHead(context: EventContext): Promise<Response> {
+  const res = await onRequestGet(context);
+  return new Response(null, { status: res.status, headers: res.headers });
 }
 
 export async function onRequestOptions(): Promise<Response> {
