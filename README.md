@@ -29,6 +29,29 @@ Todo ano quem vai à Festa do Livro da USP precisa abrir dezenas de PDFs diferen
 
 ---
 
+## Balanço da feira
+
+Entre 25 e 29/11, o Acervo registrou cerca de **65 mil visitas**, **822 mil visualizações de página** e **2.309 exportações de listas em PDF**. As visualizações incluem navegação interna. A coleta de ações começou na noite do primeiro dia.
+
+[**Abrir o relatório completo em PDF (12 páginas)**](assets/pos-feira-2026/acervo-usp-metricas.pdf)
+
+<p align="center">
+<a href="assets/pos-feira-2026/01.png"><img src="assets/pos-feira-2026/01.png" width="192" alt="Visitas da feira e tamanho do catálogo" /></a>
+<a href="assets/pos-feira-2026/02.png"><img src="assets/pos-feira-2026/02.png" width="192" alt="O problema de comparar listas de editoras" /></a>
+<a href="assets/pos-feira-2026/03.png"><img src="assets/pos-feira-2026/03.png" width="192" alt="Buscas, listas e exportações" /></a>
+<a href="assets/pos-feira-2026/04.png"><img src="assets/pos-feira-2026/04.png" width="192" alt="Visitas por dia e hora" /></a>
+<a href="assets/pos-feira-2026/05.png"><img src="assets/pos-feira-2026/05.png" width="192" alt="Origem das visitas registradas" /></a>
+<a href="assets/pos-feira-2026/06.png"><img src="assets/pos-feira-2026/06.png" width="192" alt="Livros e editoras mais buscados" /></a>
+<a href="assets/pos-feira-2026/07.png"><img src="assets/pos-feira-2026/07.png" width="192" alt="Faixas de preço dos livros adicionados" /></a>
+<a href="assets/pos-feira-2026/08.png"><img src="assets/pos-feira-2026/08.png" width="192" alt="Ações registradas no site" /></a>
+<a href="assets/pos-feira-2026/09.png"><img src="assets/pos-feira-2026/09.png" width="192" alt="Como assistentes montavam a lista" /></a>
+<a href="assets/pos-feira-2026/10.png"><img src="assets/pos-feira-2026/10.png" width="192" alt="Busca no navegador e infraestrutura" /></a>
+<a href="assets/pos-feira-2026/11.png"><img src="assets/pos-feira-2026/11.png" width="192" alt="Custo do catálogo e limites da telemetria" /></a>
+<a href="assets/pos-feira-2026/12.png"><img src="assets/pos-feira-2026/12.png" width="192" alt="O que testar na próxima edição" /></a>
+</p>
+
+---
+
 ## Principais funcionalidades
 
 - **Busca instantânea**: pesquise por título, autor, editora, selo ou ISBN (inclusive via link direto `?q=Machado`).
